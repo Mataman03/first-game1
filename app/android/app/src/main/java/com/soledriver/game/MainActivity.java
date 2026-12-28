@@ -1,4 +1,4 @@
-package com.lastdriver.game;
+package com.soledriver.game;
 
 import com.getcapacitor.BridgeActivity;
 

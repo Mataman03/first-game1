@@ -39,7 +39,7 @@ The app has a **Sign in with Google** button on the home screen. Signing in save
 1. Go to https://console.firebase.google.com, **Add project** (Google Analytics is optional).
 2. **Build → Authentication → Get started → Sign-in method → Google → Enable**, pick a support email, Save.
 3. **Build → Firestore Database → Create database** (production mode, a region near your players). Open the **Rules** tab, paste `firestore.rules` from this folder, **Publish**.
-4. **Project settings → Your apps → Android**: package name `com.lastdriver.game` (the `appId` in `capacitor.config.json`).
+4. **Project settings → Your apps → Android**: package name `com.soledriver.game` (the `appId` in `capacitor.config.json`).
    Add the **SHA-1** of your signing key. Debug key, on Windows:
    `keytool -list -v -alias androiddebugkey -keypass android -storepass android -keystore %USERPROFILE%\.android\debug.keystore`
    (keytool is in Android Studio's `jbr\bin` folder). Add your release key's SHA-1 too, and later the one Google Play shows under *App integrity*.
@@ -51,7 +51,7 @@ iPhone: add an iOS app in the same project, download **GoogleService-Info.plist*
 Without `google-services.json` the Android app works as before (offline, no button).
 
 ## Before uploading to the stores
-- `appId` in `capacitor.config.json` (`com.lastdriver.game`) is the app's permanent ID in the stores. Change it now if you want a different one (for example `com.yourname.lastdriver`); after the first upload it can't be changed.
+- `appId` in `capacitor.config.json` (`com.soledriver.game`) is the app's permanent ID in the stores. Change it now if you want a different one (for example `com.yourname.soledriver`); after the first upload it can't be changed.
 - Icon and splash screen: `npx @capacitor/assets generate` from a 1024×1024 `assets/icon.png`.
 - A privacy policy page (required when the app shows ads).
 - Android: build a signed **App Bundle (.aab)** in Android Studio (Build → Generate Signed App Bundle) and keep the signing key safe.
