@@ -1,4 +1,5 @@
 <title>Last Driver</title>
+<meta name="claude:search" content="A 3D zombie survival driving game in a walled-off night city. Steer a car with drag or keys, run over zombies, collect upgrades, jump ramps and bridges, and unlock new maps by earning medals. Cartoon toy-city look with comic sticker menus, like an arcade car-combat survivor game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,7 +28,7 @@
 }
 [hidden]{display:none!important}
 html,body{height:100%;background:var(--night);color:var(--paper);overflow:hidden}
-body{font-family:var(--body);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:var(--body);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #app{position:fixed;inset:0;direction:ltr}
 #game{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
 button{font-family:var(--body);cursor:pointer}
@@ -412,6 +413,127 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
 .touch .speedo b{font-size:19px}
 
 @media (prefers-reduced-motion:reduce){.card,.btn{transition:none}}
+/* ---------- home: everything on one screen, no scrolling ---------- */
+#menu.home{overflow:hidden;align-items:stretch}
+#menu .home-grid{height:100%;min-height:0;max-width:1240px;margin:0 auto;width:100%;display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(270px,27vw,330px);grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"logo side" "slot side" "dock side";gap:10px 24px}
+#menu .logo{grid-area:logo;gap:6px;padding-top:0;align-items:flex-start;text-align:left;min-width:0}
+#menu .title{font-size:clamp(34px,min(6.6vw,10.5vh),96px)}
+#menu .title span{display:block}
+#menu .logo p,#menu .hazard,#menu .how{display:none}
+#menu .h-acts{display:flex;gap:8px;justify-content:flex-end;align-items:flex-start;min-width:0}
+#menu .side{grid-area:side;width:100%;justify-self:stretch;align-items:stretch;min-height:0;gap:10px;position:relative;display:flex;flex-direction:column}
+#menu .car-slot{grid-area:slot;min-height:0}
+#menu .dock{grid-area:dock;grid-template-columns:auto minmax(220px,400px) auto;grid-template-areas:none;align-items:end;justify-content:center;gap:14px;padding-bottom:0}
+#menu .dock-mid,#menu .sq{grid-area:auto}
+#menu .dock-mid{gap:8px}
+#menu .plate-field label{font-size:12px}
+#menu .ilplate input{font-size:clamp(18px,3.2vh,26px);padding:4px 10px}
+#menu .drive{font-size:clamp(24px,5vh,38px);padding:6px 18px 8px}
+#menu .drive:disabled{cursor:not-allowed}
+#menu .cont{font-size:clamp(17px,3vh,22px);padding:6px 14px}
+#menu .sq{width:clamp(76px,12vh,100px);height:clamp(76px,12vh,100px);flex-direction:column;font-size:clamp(14px,2.2vh,17px)}
+#menu .sq svg{width:clamp(26px,4.6vh,38px);height:clamp(26px,4.6vh,38px)}
+.hchip{background:var(--paper2);color:var(--ink);font:400 14px var(--display);padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:42px;white-space:nowrap;transition:transform .08s,box-shadow .08s}
+.hchip:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+#homeMusic{width:46px;justify-content:center;font-size:22px;padding:0;transform:rotate(-2deg);position:relative;align-self:auto}
+#homeMusic:active{transform:translate(3px,3px) rotate(-2deg)}
+#homeMusic[aria-pressed="false"]::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:3px;background:#c0392b;transform:rotate(-40deg);border-radius:2px}
+.acct .gl{width:20px;height:20px;display:inline-flex;flex:none}.acct .gl svg{width:100%;height:100%}
+.acct .av{width:26px;height:26px;border-radius:50%;background:var(--sodium);border:2px solid var(--ink);display:inline-grid;place-items:center;font:400 13px var(--display);overflow:hidden;flex:none}
+.acct .av[hidden]{display:none}.acct .av img{width:100%;height:100%;object-fit:cover}
+.acct .at{max-width:15ch;overflow:hidden;text-overflow:ellipsis}
+.acct.on{background:#e3f1df}
+.acct.busy{opacity:.6;pointer-events:none}
+#menu .pill{padding:5px 10px}
+#menu .pill b{font-size:clamp(20px,3.6vh,28px)}
+#menu .mapcard,#menu .daily,#menu .top5,#menu .pills{width:100%}
+#menu .daily{padding:8px 12px;position:relative;z-index:5}
+#menu .daily h3{font-size:16px}
+.dmini{display:flex;gap:5px;margin-top:6px}
+.dmini i{flex:1;height:7px;border:1.5px solid var(--ink);border-radius:4px;background:#e6dfcf;overflow:hidden;position:relative}
+.dmini i b{position:absolute;left:0;top:0;bottom:0;background:var(--sodium)}
+.dmini i.done b{background:#5cb85c}
+#menu .daily[open] .dmini{display:none}
+#menu .daily[open] summary h3{margin-bottom:6px}
+#menu .top5{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:10px 12px;overflow:hidden}
+#menu .top5 h3{font-size:18px;margin-bottom:6px}
+#miniBoard{flex:1 1 0;min-height:0;overflow:hidden}
+#miniBoard .board li{padding:3px 8px}
+#menu .top5.tiny{visibility:hidden}
+/* tall desktop: room for the story and the hint */
+@media (min-width:761px) and (min-height:760px){#menu .logo p{display:block;margin-top:8px;font-size:15px}#menu .hazard{display:inline-flex}#menu .how{display:block}}
+/* short or narrow screens: the daily list opens over the page instead of pushing things down */
+@media (max-width:760px),(max-height:699px){
+  #menu .daily .dpop{position:absolute;left:-3px;right:-3px;top:calc(100% + 6px);background:var(--paper2);border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:10px 12px;max-height:min(60vh,360px);overflow:auto}
+  #menu .daily[open] .dmini{display:flex}
+  #menu .daily[open] summary h3{margin-bottom:0}
+}
+/* phones (portrait) */
+@media (max-width:760px){
+  #menu .home-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"logo" "pills" "map" "daily" "slot" "dock";gap:8px}
+  #menu .side{display:contents}
+  #menu .pills{grid-area:pills}#menu .mapcard{grid-area:map}#menu .daily{grid-area:daily}
+  #menu .top5{display:none}
+  #menu .h-acts{grid-area:logo;align-self:start;justify-self:end}
+  #menu .logo{gap:4px}
+  #menu .title{max-width:calc(100% - 104px)}
+  #menu .title{font-size:clamp(26px,8.6vw,40px);text-shadow:4px 4px 0 var(--ink);-webkit-text-stroke:3px var(--ink);transform:rotate(-2deg);white-space:nowrap}
+  #menu .title span{display:inline}
+  #menu .district{font-size:11.5px;padding:3px 8px}
+  #menu .acct .at{display:none}
+  #menu .hchip{min-height:40px;padding:4px 10px}
+  #menu .dock{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+  #menu .plate-field label{display:none}
+  #menu .ilplate input{font-size:20px;padding:3px 8px}
+  #menu .sq{width:66px;height:66px;font-size:12px;gap:2px}
+  #menu .sq svg{width:24px;height:24px}
+  #menu .sq .badge{top:-10px;left:-8px;font-size:11px}
+  #menu .drive{font-size:clamp(22px,7.4vw,30px);padding:6px 10px 8px;border-width:3px;box-shadow:5px 5px 0 var(--ink)}
+  #menu .drive kbd{display:none}
+  #menu .cont{font-size:17px;padding:6px 10px}
+  #menu .mapcard{padding:8px 10px}
+  #menu .mapcard .marr{width:36px;height:38px;font-size:24px}
+  #menu .mapcard .mname b{font-size:19px}
+  #menu .mapcard .mname>span{display:none}
+  #menu #mapInfo{margin-top:4px}
+  #menu .mapcard .medals{gap:16px}
+  #menu .medal{flex-direction:row;gap:4px}
+  #menu .medal svg{width:22px;height:22px}
+  #menu .mapcard .mbest{margin-top:2px}
+  #menu .mapcard .goal{font-size:12px}#menu .mapcard .buy{margin-top:6px;padding:5px}
+}
+@media (max-width:760px) and (max-height:700px){#menu .mapcard .mbest,#menu .mapcard .mname small{display:none}#menu .pill{padding:3px 10px}#menu .pill span{font-size:10.5px}#menu .pill b{font-size:20px}}
+/* short landscape screens (phone on its side) */
+@media (min-width:761px) and (max-height:520px){
+  #menu .home-grid{gap:6px 18px}
+  #menu .title{font-size:clamp(26px,9vh,44px);text-shadow:4px 4px 0 var(--ink);-webkit-text-stroke:3px var(--ink)}
+  #menu .title span{display:inline}
+  #menu .district{font-size:11px;padding:3px 8px}
+  #menu .plate-field label{display:none}
+  #menu .dock{grid-template-columns:auto minmax(200px,360px) auto;gap:10px}
+  #menu .ilplate input{font-size:16px;padding:2px 8px}
+  #menu .drive{font-size:22px;padding:4px 14px 6px}
+  #menu .drive kbd{display:none}
+  #menu .cont{font-size:15px;padding:4px 10px}
+  #menu .sq{width:62px;height:62px;font-size:12px;gap:2px}#menu .sq svg{width:22px;height:22px}
+  #menu .side{gap:6px}
+  #menu .pill{padding:3px 8px}#menu .pill span{font-size:10px}#menu .pill b{font-size:18px}
+  #menu .mapcard{padding:6px 10px}#menu .mapcard .mname small,#menu .mapcard .mname>span,#menu .mapcard .mbest{display:none}
+  #menu .mapcard .marr{width:32px;height:34px;font-size:22px}#menu .mapcard .mname b{font-size:17px}
+  #menu .medal{flex-direction:row;gap:4px}#menu .medal svg{width:20px;height:20px}#menu #mapInfo{margin-top:3px}
+  #menu .mapcard .goal{font-size:11.5px}#menu .mapcard .gtxt{display:none}#menu .mapcard .buy{margin-top:4px;padding:3px}
+  #menu .daily{padding:5px 10px}#menu .daily h3{font-size:14px}
+  #menu .hchip{min-height:34px;padding:3px 10px}#homeMusic{width:38px;font-size:18px}
+  #menu .top5{padding:6px 10px}#menu .top5 h3{font-size:14px;margin-bottom:4px}
+}
+#menu .side{padding-bottom:6px}
+#menu .side>*{box-sizing:border-box}
+@media (min-width:761px) and (max-height:520px){
+  #menu .daily .dpop{left:auto;right:calc(100% + 14px);top:50%;transform:translateY(-50%);width:min(420px,52vw);max-height:86vh}
+}
 </style>
 
 <div id="app">
@@ -467,11 +589,15 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
     <div class="home-grid">
       <div class="logo">
         <span class="hazard">Route 1 closed · infected zone</span>
+        <h1 class="title">Last <span>Driver</span></h1>
         <span class="district">Tonight: <b id="mDistrict">…</b></span>
-        <h1 class="title">Last<br>Driver</h1>
         <p>The city is walled off and the dead are in every street. There is no way out. Keep driving and survive one more minute.</p>
       </div>
       <div class="side">
+        <div class="h-acts">
+        <button class="stk hchip acct" id="acctBtn" hidden><span class="gl" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span><span class="av" id="acctAv" hidden></span><span class="at" id="acctTxt">Sign in with Google</span></button>
+        <button class="stk hchip music-btn" id="homeMusic" aria-pressed="true" aria-label="Music">&#9835;</button>
+      </div>
         <div class="pills">
           <div class="stk pill"><span>Your best</span><b id="mBest">--:--</b></div>
           <div class="stk pill coins"><span>Coins</span><b id="mCoins">0</b></div>
@@ -482,8 +608,7 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
             <button class="marr" id="mapNext" aria-label="Next map">&#8250;</button></div>
           <div id="mapInfo"></div>
         </div>
-        <details class="stk daily" id="dailyBox"><summary><h3>Daily challenges <small id="dailySum"></small></h3></summary><div id="dailyList" class="qlist"></div><small class="dreset" id="dailyReset"></small></details>
-        <button class="stk music-btn" id="homeMusic" aria-pressed="true">♪ Music on</button>
+        <details class="stk daily" id="dailyBox"><summary><h3>Daily challenges <small id="dailySum"></small></h3><span class="dmini" id="dailyMini"></span></summary><div class="dpop"><div id="dailyList" class="qlist"></div><small class="dreset" id="dailyReset"></small></div></details>
         <div class="stk top5">
           <h3>Longest alive <small id="miniState"></small></h3>
           <div id="miniBoard"></div>
@@ -2595,16 +2720,42 @@ if(!Profile.data.owned.includes('sedan'))Profile.data.owned.push('sedan');
 {const d=Profile.data;if(!Array.isArray(d.mapU)){d.mapU=['downtown'];if((d.best||0)>=240)d.mapU.push('suburbs')}
  if(!d.mapU.includes('downtown'))d.mapU.unshift('downtown');d.mapRec=d.mapRec||{};d.medals=d.medals||{};if(!d.mapU.includes(d.map))d.map='downtown'}
 
+/* In the native app, Google sign-in (Firebase Authentication) and Cloud Firestore stand in for Claude's db.
+   The adapter below gives Firestore the same small API the rest of this file uses: collection().orderBy().limit().onSnapshot(), doc().get(), doc().set(). */
+const Cloud={
+  auth:null,fs:null,user:null,subs:[],
+  on(){try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return false;return !!(window.LD_CLOUD||{})[C.getPlatform()]}catch(e){return false}},
+  plug(n){const C=window.Capacitor;try{return C.registerPlugin?C.registerPlugin(n):C.Plugins[n]}catch(e){return null}},
+  init(){this.auth=this.plug('FirebaseAuthentication');this.fs=this.plug('FirebaseFirestore');return !!(this.auth&&this.fs)},
+  db(){const F=this.fs,subs=this.subs;return{
+    collection(ref){const cons=[];const q={
+      orderBy(f,d){cons.push({type:'orderBy',fieldPath:f,directionStr:d||'asc'});return q},
+      limit(n){cons.push({type:'limit',limit:n});return q},
+      onSnapshot(cb,err){F.addCollectionSnapshotListener({reference:ref,queryConstraints:cons},(ev,e)=>{
+          if(e||!ev){if(err)err(e);return}
+          cb({metadata:{fromCache:false},docs:(ev.snapshots||[]).filter(x=>x&&x.data).map(x=>({id:x.id,data:()=>x.data}))})})
+        .then(id=>subs.push(id)).catch(e=>{if(err)err(e)})}};return q},
+    doc(ref){return{
+      async get(){const r=await F.getDocument({reference:ref});const x=r&&r.snapshot;return{exists:!!(x&&x.data),data:()=>(x&&x.data)||{}}},
+      set(data){return F.setDocument({reference:ref,data})}}}}},
+};
 const BOARD_KEYS=['all','downtown','suburbs','industrial','oldtown'];const bField=k=>k==='all'?'time':'t_'+k;
 const Net={db:null,user:null,uid:null,canWrite:null,board:[],boards:{},status:'loading',timer:null,saving:Promise.resolve(),
+  cloud:false,
+  profPath(){return this.cloud?'users/'+this.uid:'data/users/'+this.uid+'/profile'},
   async init(){
-    if(!window.claude||!window.claude.use){this.status='offline';renderBoards();return}
+    if(Cloud.on())return this.initCloud();
+    if(!window.claude||!window.claude.use){this.status='offline';renderBoards();renderAcct();return}
     this.timer=setTimeout(()=>{if(this.status==='loading'){this.status='slow';renderBoards()}},10000);
     let db=null,user=null;
     try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
     this.db=db;this.user=user;
     if(user){try{this.uid=await user.id()}catch(e){}try{this.canWrite=await user.can('data.write')}catch(e){this.canWrite=null}}
     if(!db){clearTimeout(this.timer);this.status='offline';renderBoards();return}
+    this.listen(db);
+    if(this.uid&&this.canWrite!==false)await this.loadProfile();
+  },
+  listen(db){
     try{
       for(const k of BOARD_KEYS){const f=bField(k);
         db.collection('scores').orderBy(f,'desc').limit(50).onSnapshot(snap=>{
@@ -2613,27 +2764,44 @@ const Net={db:null,user:null,uid:null,canWrite:null,board:[],boards:{},status:'l
           this.status='ok';renderBoards();
         },err=>{if(k==='all'){clearTimeout(this.timer);this.status='error'}else this.boards[k]=null;renderBoards()})}
     }catch(e){this.status='error';renderBoards()}
-    if(this.uid&&this.canWrite!==false){
-      try{const snap=await db.doc('data/users/'+this.uid+'/profile').get();
+  },
+  async loadProfile(){const db=this.db;
+      try{const snap=await db.doc(this.profPath()).get();
         if(snap.exists){const r=snap.data();const d=Profile.data;
-          d.coins=Math.max(0,r.coins|0);d.owned=Array.from(new Set([...(r.owned||[]),'sedan']));d.skin=d.owned.includes(r.skin)?r.skin:'sedan';
+          d.coins=this.cloud?Math.max(d.coins|0,r.coins|0):Math.max(0,r.coins|0);d.owned=Array.from(new Set([...(r.owned||[]),'sedan']));d.skin=d.owned.includes(r.skin)?r.skin:'sedan';
           if(r.name)d.name=String(r.name).slice(0,16);d.best=Math.max(d.best||0,r.best||0);
           d.mapU=Array.from(new Set([...d.mapU,...(Array.isArray(r.mapU)?r.mapU:[])])).filter(id=>THEMES.some(t=>t.id===id));
           const rr=r.mapRec||{};for(const k in rr){const a=d.mapRec[k]||(d.mapRec[k]={});for(const f of ['t','boss','level'])a[f]=Math.max(a[f]||0,+rr[k][f]||0)}
           const rm=r.medals||{};for(const k in rm)d.medals[k]=Math.max(d.medals[k]||0,Math.min(3,rm[k]|0));
-          if(r.map&&d.mapU.includes(r.map))d.map=r.map;LS.set('ld.profile',d);refreshMenu()}
+          if(r.map&&d.mapU.includes(r.map))d.map=r.map;LS.set('ld.profile',d);refreshMenu();if(this.cloud)this.saveProfile()}
         else this.saveProfile();
       }catch(e){}
-    }
   },
+  /* native app only */
+  async initCloud(){
+    this.cloud=true;
+    if(!Cloud.init()){this.status='offline';renderBoards();renderAcct();return}
+    this.db=Cloud.db();this.timer=setTimeout(()=>{if(this.status==='loading'){this.status='slow';renderBoards()}},10000);
+    this.listen(this.db); // the leaderboard is readable without signing in
+    try{const r=await Cloud.auth.getCurrentUser();if(r&&r.user)await this.signedIn(r.user)}catch(e){}
+    renderAcct();
+  },
+  async signedIn(u){Cloud.user=u;this.uid=u.uid;this.canWrite=true;renderAcct();await this.loadProfile();renderBoards();renderAcct()},
+  async googleSignIn(){
+    if(!this.cloud||!Cloud.auth)return;this.signing=true;renderAcct();
+    try{const r=await Cloud.auth.signInWithGoogle();if(r&&r.user)await this.signedIn(r.user)}
+    catch(e){const m=String(e&&e.message||e);if(!/cancel/i.test(m))alert('Google sign-in did not work: '+m)}
+    this.signing=false;renderAcct();
+  },
+  async signOut(){try{await Cloud.auth.signOut()}catch(e){}Cloud.user=null;this.uid=null;this.canWrite=null;renderAcct();renderBoards()},
   saveProfile(){
     if(!this.db||!this.uid||this.canWrite===false)return;const d=Profile.data;
     const body={coins:d.coins,owned:d.owned.slice(),skin:d.skin,name:d.name,best:d.best,map:d.map,mapU:d.mapU.slice(),mapRec:JSON.parse(JSON.stringify(d.mapRec)),medals:Object.assign({},d.medals)};
-    this.saving=this.saving.then(()=>this.db.doc('data/users/'+this.uid+'/profile').set(body)).catch(()=>{});
+    this.saving=this.saving.then(()=>this.db.doc(this.profPath()).set(body)).catch(()=>{});
   },
   async submit(run){
     if(!this.db)return{ok:false,msg:'The global leaderboard is not available in this view. Your best is saved on this device.'};
-    if(!this.uid)return{ok:false,msg:'Sign in to appear on the global leaderboard.'};
+    if(!this.uid)return{ok:false,msg:this.cloud?'Sign in with Google to appear on the global leaderboard.':'Sign in to appear on the global leaderboard.'};
     if(this.canWrite===false)return{ok:false,msg:'You have view-only access, so your score was not sent to the leaderboard.'};
     const f='t_'+run.map,t=Math.round(run.time*10)/10;let prev=this.board.find(r=>r.id===this.uid)||null;
     try{const s=await this.db.doc('scores/'+this.uid).get();if(s.exists)prev=s.data()}catch(e){}
@@ -2665,7 +2833,22 @@ function renderBoards(){
   const mk=menuMapId();$('#miniBoard').innerHTML=boardHTML(5,mk);$('#fullBoard').innerHTML=boardHTML(50,boardTab);
   $('#miniState').textContent=(THEMES.find(t=>t.id===mk)||THEMES[0]).name;
   for(const b of document.querySelectorAll('#boardTabs button'))b.setAttribute('aria-selected',b.dataset.k===boardTab);
+  fitMini();
 }
+// the small home-screen board shows only the rows that fit, so the home screen never scrolls
+function fitMini(){const box=$('#miniBoard'),card=box&&box.closest('.top5');if(!box||!card||$('#menu').hidden)return;
+  const rows=box.querySelectorAll('li');for(const li of rows)li.hidden=false;
+  const H=box.clientHeight;let shown=0;for(const li of rows){if(li.offsetTop-box.offsetTop+li.offsetHeight>H+1)li.hidden=true;else shown++}
+  const empty=box.querySelector('.board-empty');card.classList.toggle('tiny',H<26||(rows.length&&!shown)||(!!empty&&empty.offsetHeight>H+4))}
+/* Google account button (native app with Firebase set up) */
+function renderAcct(){const b=$('#acctBtn');if(!b)return;b.hidden=!Net.cloud;if(!Net.cloud)return;
+  const u=Cloud.user;b.classList.toggle('on',!!u);b.classList.toggle('busy',!!Net.signing);
+  const av=$('#acctAv'),gl=b.querySelector('.gl');
+  if(u){const nm=String(u.displayName||u.email||'Google account');$('#acctTxt').textContent=nm.split(' ')[0];av.hidden=false;gl.hidden=true;
+    av.innerHTML='';if(u.photoUrl){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.src=u.photoUrl;im.onerror=()=>{av.textContent=nm[0].toUpperCase()};av.append(im)}else av.textContent=nm[0].toUpperCase();
+    b.setAttribute('aria-label','Signed in as '+nm+'. Tap to sign out');b.title='Signed in as '+nm}
+  else{$('#acctTxt').textContent=Net.signing?'Signing in…':'Sign in with Google';av.hidden=true;gl.hidden=false;b.setAttribute('aria-label','Sign in with Google');b.title='Sign in with Google to save your progress online'}}
+$('#acctBtn').onclick=()=>{if(Cloud.user){if(confirm('Sign out of Google? Your progress stays saved in your account and on this phone.'))Net.signOut()}else Net.googleSignIn()};
 
 
 /* =========================================================
@@ -2718,6 +2901,7 @@ function renderDaily(el,compact){
     const pr=document.createElement('small');pr.className='qp';pr.textContent=q.done?'Done':(shown+' / '+q.n+(Q.scale?' min':''));
     row.append(t,rw,bar,pr);el.append(row)}
   const sm=$('#dailySum');if(sm){const dn=D.list.filter(q=>q.done).length;sm.textContent=dn+' / '+D.list.length+' done'}
+  const mini=$('#dailyMini');if(mini){mini.innerHTML='';for(const q of D.list){const i=document.createElement('i');if(q.done)i.className='done';const b=document.createElement('b');b.style.width=(100*Math.min(1,q.p/q.goal)).toFixed(0)+'%';i.append(b);mini.append(i)}}
   const left=$('#dailyReset');if(left){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);const mins=Math.max(1,Math.round((m-n)/60000));left.textContent='New challenges in '+(mins>=60?Math.floor(mins/60)+'h '+(mins%60)+'m':mins+'m')}
 }
 /* ---------- save & continue an unfinished drive ---------- */
@@ -2750,7 +2934,10 @@ function continueRun(){
   $('#moveHint').hidden=!input.touch;
 }
 setInterval(saveRun,2000);
-if(window.innerWidth>900)$('#dailyBox').open=true;
+// the daily list sits in the column when there is room, and opens over the page on small screens
+{const mq=matchMedia('(max-width:760px),(max-height:699px)');const set=()=>{$('#dailyBox').open=!mq.matches;fitMini()};set();if(mq.addEventListener)mq.addEventListener('change',set)
+ document.addEventListener('pointerdown',e=>{const b=$('#dailyBox');if(mq.matches&&b.open&&!b.contains(e.target))b.open=false});}
+window.addEventListener('resize',()=>fitMini());
 window.addEventListener('pagehide',saveRun);
 function refreshMenu(){
   renderDaily($('#dailyList'));
@@ -2998,7 +3185,7 @@ $('#overMenu').onclick=toMenu;$('#mapPrev').onclick=()=>viewMap(-1);$('#mapNext'
 for(const b of document.querySelectorAll('#boardTabs button'))b.onclick=()=>{boardTab=b.dataset.k;renderBoards()};
 $('#dqBtn').onclick=()=>{const dq=$('#dq');const open=!dq.classList.contains('open');dq.classList.toggle('open',open);dq.classList.remove('pop');
   $('#dqBtn').setAttribute('aria-expanded',open);$('#dqBtn').setAttribute('aria-label',open?'Hide daily challenges':'Show daily challenges');if(open){lastHud.dqT=0;renderDaily($('#dqList'))}};$('#revWatch').onclick=watchRevive;$('#revNo').onclick=declineRevive;$('#pauseBtn').onclick=pauseGame;$('#contBtn').onclick=continueRun;$('#resumeBtn').onclick=resumeGame;$('#quitBtn').onclick=toMenu;
-const muteLabel=()=>{$('#engineToggle').textContent='Engine sound: '+(engineOn?'on':'off');$('#muteToggle').textContent='Sound: '+(muted?'off':'on');$('#musicToggle').textContent='Music: '+(musicOn?'on':'off');const hm=$('#homeMusic');hm.textContent=musicOn?'♪ Music on':'♪ Music off';hm.setAttribute('aria-pressed',musicOn)};muteLabel();
+const muteLabel=()=>{$('#engineToggle').textContent='Engine sound: '+(engineOn?'on':'off');$('#muteToggle').textContent='Sound: '+(muted?'off':'on');$('#musicToggle').textContent='Music: '+(musicOn?'on':'off');const hm=$('#homeMusic');hm.setAttribute('aria-pressed',musicOn);hm.setAttribute('aria-label',musicOn?'Music on':'Music off');hm.title=musicOn?'Music on':'Music off'};muteLabel();
 $('#muteToggle').onclick=()=>{audioInit();setMuted(!muted);muteLabel()};
 $('#engineToggle').onclick=()=>{audioInit();setEngine(!engineOn);muteLabel()};
 $('#musicToggle').onclick=()=>{audioInit();setMusic(!musicOn);muteLabel()};

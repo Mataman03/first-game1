@@ -33,6 +33,23 @@ Then edit `ads.config.json`:
 Run `npm run sync`. The IDs are written into the page, `AndroidManifest.xml` and `Info.plist` automatically.
 Keep `testing: true` while you test on your own phone. Clicking real ads on your own app can get your AdMob account banned.
 
+## Google sign-in, online save and leaderboard (Firebase)
+The app has a **Sign in with Google** button on the home screen. Signing in saves coins, cars, maps and medals to the player's Google account and puts their times on a global leaderboard (per map). The button only appears once Firebase is set up:
+
+1. Go to https://console.firebase.google.com, **Add project** (Google Analytics is optional).
+2. **Build → Authentication → Get started → Sign-in method → Google → Enable**, pick a support email, Save.
+3. **Build → Firestore Database → Create database** (production mode, a region near your players). Open the **Rules** tab, paste `firestore.rules` from this folder, **Publish**.
+4. **Project settings → Your apps → Android**: package name `com.lastdriver.game` (the `appId` in `capacitor.config.json`).
+   Add the **SHA-1** of your signing key. Debug key, on Windows:
+   `keytool -list -v -alias androiddebugkey -keypass android -storepass android -keystore %USERPROFILE%\.android\debug.keystore`
+   (keytool is in Android Studio's `jbr\bin` folder). Add your release key's SHA-1 too, and later the one Google Play shows under *App integrity*.
+5. Download **google-services.json** and put it in `android/app/`.
+6. `npm run sync`. The build prints `Google sign-in on (android)`. Run the app: the Google button is at the top of the home screen.
+
+iPhone: add an iOS app in the same project, download **GoogleService-Info.plist** into `ios/App/App/` (and add it to the App target in Xcode), and add its `REVERSED_CLIENT_ID` as a URL scheme (Xcode → App target → Info → URL Types). **Without that plist the iOS app crashes on launch**, because the Firebase plugins start Firebase at startup.
+
+Without `google-services.json` the Android app works as before (offline, no button).
+
 ## Before uploading to the stores
 - `appId` in `capacitor.config.json` (`com.lastdriver.game`) is the app's permanent ID in the stores. Change it now if you want a different one (for example `com.yourname.lastdriver`); after the first upload it can't be changed.
 - Icon and splash screen: `npx @capacitor/assets generate` from a 1024×1024 `assets/icon.png`.
@@ -42,6 +59,6 @@ Keep `testing: true` while you test on your own phone. Clicking real ads on your
 
 ## What's different from the web version
 - three.js and the fonts are packed into the app, so the game works offline.
-- The global leaderboard only works inside Claude. In the app, each player sees their own best until an online leaderboard is connected (for example Firebase).
+- The leaderboard and online save use Claude's database on the web, and Firebase (Google sign-in) in the app. Without Firebase set up, the app keeps everything on the phone.
 - The status bar is hidden, and the Android back button pauses and resumes the game, goes back to the menu, and exits from the main menu.
 - If no ad is available (offline, or no ad to show), the player is revived anyway.

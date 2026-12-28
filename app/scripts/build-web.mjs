@@ -39,7 +39,12 @@ const swap = (from, to) => {
 };
 swap('<link rel="preconnect" href="https://fonts.googleapis.com">\n', '');
 swap('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap">', '<link rel="stylesheet" href="fonts/fonts.css">');
-const adsJs = `<script>window.LD_ADS=${JSON.stringify({ android: ads.android.rewarded, ios: ads.ios.rewarded, testing: !!ads.testing })};</script>`;
+// Google sign-in + online save/leaderboard turn on once the Firebase config files are in the native projects
+const cloud = {
+  android: fs.existsSync(path.join(root, 'android', 'app', 'google-services.json')),
+  ios: fs.existsSync(path.join(root, 'ios', 'App', 'App', 'GoogleService-Info.plist')),
+};
+const adsJs = `<script>window.LD_ADS=${JSON.stringify({ android: ads.android.rewarded, ios: ads.ios.rewarded, testing: !!ads.testing })};window.LD_CLOUD=${JSON.stringify(cloud)};</script>`;
 swap('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', adsJs + '\n<script src="lib/three.min.js"></script>');
 html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' + html.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '') + '\n</html>\n';
 if (/https?:\/\/(cdnjs|fonts\.googleapis|cdn\.jsdelivr|unpkg)/.test(html)) throw new Error('build-web: page still loads something from the internet');
@@ -61,4 +66,4 @@ if (fs.existsSync(plist)) {
   p = p.replace(/<key>GADApplicationIdentifier<\/key>\s*<string>[^<]*<\/string>/, `<key>GADApplicationIdentifier</key>\n\t<string>${ads.ios.appId}</string>`);
   fs.writeFileSync(plist, p);
 }
-console.log('www built' + (ads.testing ? ' (AdMob TEST ads)' : ''));
+console.log('www built' + (ads.testing ? ' (AdMob TEST ads)' : '') + (cloud.android || cloud.ios ? ' · Google sign-in on (' + Object.keys(cloud).filter(k => cloud[k]).join(', ') + ')' : ' · Google sign-in off (no google-services.json yet)'));
