@@ -1,4 +1,4 @@
-# Last Driver: Android and iOS app
+# Sole Driver: Android and iOS app
 
 The game itself is `../last-driver/index.html`. This folder wraps it as a real app with [Capacitor](https://capacitorjs.com).
 In the app, the "Second chance" button shows a real AdMob rewarded video ad. The web version keeps the placeholder.

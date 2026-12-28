@@ -1,6 +1,6 @@
 # first-game1
 
-## Last Driver (`last-driver/`)
+## Sole Driver (`last-driver/`)
 A 3D zombie survival driving game for the browser (three.js). Drive through a walled-off city full of zombies and survive as long as you can.
 
 - Pick 1 of 3 upgrades every level (15 upgrades, 5 tiers each)

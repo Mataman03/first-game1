@@ -2,7 +2,7 @@
   "name": "last-driver-app",
   "version": "1.0.0",
   "private": true,
-  "description": "Last Driver packaged as an Android/iOS app with Capacitor",
+  "description": "Sole Driver packaged as an Android/iOS app with Capacitor",
   "scripts": {
     "build:web": "node scripts/build-web.mjs",
     "sync": "npm run build:web && npx cap sync",
