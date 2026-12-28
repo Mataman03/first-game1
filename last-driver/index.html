@@ -288,8 +288,8 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
   .stage{background:linear-gradient(180deg,rgba(9,11,17,.6) 0%,rgba(9,11,17,0) 12%,rgba(9,11,17,0) 70%,rgba(9,11,17,.9) 84%)}
   .stage-grid{grid-template-columns:1fr;align-content:start;gap:14px}
   .g-head h2{font-size:26px}
-  .g-stage{grid-template-columns:1fr;gap:10px}
-  .g-stage .car-slot{min-height:26vh}
+  .g-stage{grid-template-columns:1fr;gap:10px;min-height:min-content}
+  .g-stage .car-slot{min-height:clamp(90px,100vh - 520px,26vh)}
   .rail-arrow{display:none}
   .skin{flex-basis:140px}
   .meter{grid-template-columns:70px 1fr 78px}
@@ -445,6 +445,12 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
 .acct .av[hidden]{display:none}.acct .av img{width:100%;height:100%;object-fit:cover}
 .acct .at{max-width:15ch;overflow:hidden;text-overflow:ellipsis}
 .acct.on{background:#e3f1df}
+.info-btn{width:42px;justify-content:center;padding:0!important;font-size:18px}
+.acctdlg{margin:auto;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px 18px;font:500 15px/1.4 var(--body)}
+.acctdlg::backdrop{background:rgba(7,8,11,.7)}
+.acctdlg h2{font:400 20px var(--display);margin:0 0 6px}.acctdlg p{margin:6px 0;overflow-wrap:anywhere}
+.acctdlg .btn{display:block;width:100%;min-height:44px;margin-top:8px}.acctdlg .btn[hidden]{display:none}.acctdlg .btn:disabled{opacity:.5}
+.acctdlg .btn.danger{background:#c9302a;color:#fff}.acctdlg .adMsg:empty{display:none}
 .acct.busy{opacity:.6;pointer-events:none}
 #menu .pill{padding:5px 10px}
 #menu .pill b{font-size:clamp(20px,3.6vh,28px)}
@@ -596,6 +602,7 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
       <div class="side">
         <div class="h-acts">
         <button class="stk hchip acct" id="acctBtn" hidden><span class="gl" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span><span class="av" id="acctAv" hidden></span><span class="at" id="acctTxt">Sign in with Google</span></button>
+        <button class="stk hchip info-btn" id="infoBtn" aria-label="Account and privacy" hidden>i</button>
         <button class="stk hchip music-btn" id="homeMusic" aria-pressed="true" aria-label="Music">&#9835;</button>
       </div>
         <div class="pills">
@@ -632,6 +639,26 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
       </div>
     </div>
   </section>
+
+  <!-- ACCOUNT + PRIVACY (native app) -->
+  <dialog class="stk acctdlg" id="acctDlg" aria-labelledby="adTitle">
+    <h2 id="adTitle">Account &amp; privacy</h2>
+    <div id="adMain">
+      <p id="adWho"></p>
+      <button class="btn" id="adSignOut">Sign out</button>
+      <button class="btn" id="adPolicy">Privacy policy</button>
+      <button class="btn" id="adChoices" hidden>Ad privacy choices</button>
+      <button class="btn danger" id="adDelete">Delete account</button>
+    </div>
+    <div id="adConfirm" hidden>
+      <p><b>Delete your account for good?</b></p>
+      <p>This removes your Google sign-in from the game, your online save and your leaderboard times. It can't be undone. Progress stored on this phone stays here.</p>
+      <button class="btn danger" id="adYes">Delete forever</button>
+      <button class="btn" id="adNo">Keep my account</button>
+    </div>
+    <p class="adMsg" id="adMsg" role="status"></p>
+    <button class="btn" id="adClose">Close</button>
+  </dialog>
 
   <!-- SHOP -->
   <section class="screen stage" id="shop" hidden>
@@ -2895,7 +2922,8 @@ const Cloud={
         .then(id=>subs.push(id)).catch(e=>{if(err)err(e)})}};return q},
     doc(ref){return{
       async get(){const r=await F.getDocument({reference:ref});const x=r&&r.snapshot;return{exists:!!(x&&x.data),data:()=>(x&&x.data)||{}}},
-      set(data){return F.setDocument({reference:ref,data})}}}}},
+      set(data){return F.setDocument({reference:ref,data})},
+      del(){return F.deleteDocument({reference:ref})}}}}},
 };
 const BOARD_KEYS=['all','downtown','suburbs','industrial','oldtown'];const bField=k=>k==='all'?'time':'t_'+k;
 const Net={db:null,user:null,uid:null,canWrite:null,board:[],boards:{},status:'loading',timer:null,saving:Promise.resolve(),
@@ -2952,6 +2980,19 @@ const Net={db:null,user:null,uid:null,canWrite:null,board:[],boards:{},status:'l
     this.signing=false;renderAcct();
   },
   async signOut(){try{await Cloud.auth.signOut()}catch(e){}Cloud.user=null;this.uid=null;this.canWrite=null;renderAcct();renderBoards()},
+  // removes the leaderboard row, the online save, then the sign-in itself. Google asks for a fresh sign-in if the last one is old.
+  async deleteAccount(){
+    const uid=this.uid;if(!uid||!Cloud.user)return;this.canWrite=false;
+    try{
+      await this.saving;
+      const r=await Cloud.auth.signInWithGoogle(); // confirms it is really them, before anything is removed
+      if(!r||!r.user)throw new Error('cancelled');
+      if(r.user.uid!==uid){await this.signOut();const e=new Error('other');e.other=true;throw e}
+      await this.db.doc('scores/'+uid).del();await this.db.doc('users/'+uid).del();
+      await Cloud.auth.deleteUser();
+    }catch(e){if(this.uid===uid)this.canWrite=true;throw e}
+    await this.signOut();
+  },
   saveProfile(){
     if(!this.db||!this.uid||this.canWrite===false)return;const d=Profile.data;
     const body={coins:d.coins,owned:d.owned.slice(),skin:d.skin,name:d.name,best:d.best,map:d.map,mapU:d.mapU.slice(),mapRec:JSON.parse(JSON.stringify(d.mapRec)),medals:Object.assign({},d.medals)};
@@ -3006,7 +3047,26 @@ function renderAcct(){const b=$('#acctBtn');if(!b)return;b.hidden=!Net.cloud;if(
     av.innerHTML='';if(u.photoUrl){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.src=u.photoUrl;im.onerror=()=>{av.textContent=nm[0].toUpperCase()};av.append(im)}else av.textContent=nm[0].toUpperCase();
     b.setAttribute('aria-label','Signed in as '+nm+'. Tap to sign out');b.title='Signed in as '+nm}
   else{$('#acctTxt').textContent=Net.signing?'Signing in…':'Sign in with Google';av.hidden=true;gl.hidden=false;b.setAttribute('aria-label','Sign in with Google');b.title='Sign in with Google to save your progress online'}}
-$('#acctBtn').onclick=()=>{if(Cloud.user){if(confirm('Sign out of Google? Your progress stays saved in your account and on this phone.'))Net.signOut()}else Net.googleSignIn()};
+$('#acctBtn').onclick=()=>{if(Cloud.user)openAcct();else Net.googleSignIn()};
+const SITE=window.LD_SITE||''; // public pages of the app (privacy policy, account deletion), set by the app build
+function openAcct(){
+  const u=Cloud.user,d=$('#acctDlg');$('#adMain').hidden=false;$('#adConfirm').hidden=true;$('#adMsg').textContent='';
+  $('#adWho').textContent=u?'Signed in as '+(u.email||u.displayName||'your Google account'):'You are not signed in. Your progress is saved on this phone.';
+  $('#adSignOut').hidden=$('#adDelete').hidden=!u;$('#adPolicy').hidden=!SITE;$('#adChoices').hidden=!NativeAds.choices;
+  if(!d.open)d.showModal()}
+$('#infoBtn').onclick=openAcct;
+$('#adClose').onclick=()=>$('#acctDlg').close();
+$('#adPolicy').onclick=()=>window.open(SITE+'/privacy.html','_blank');
+$('#adChoices').onclick=()=>NativeAds.admob.showPrivacyOptionsForm().catch(()=>{$('#adMsg').textContent='Could not open the ad choices right now.'});
+$('#adSignOut').onclick=async()=>{await Net.signOut();$('#acctDlg').close()};
+$('#adDelete').onclick=()=>{$('#adMain').hidden=true;$('#adConfirm').hidden=false;$('#adMsg').textContent=''};
+$('#adNo').onclick=openAcct;
+$('#acctDlg').addEventListener('cancel',e=>{if($('#adYes').disabled)e.preventDefault()});
+$('#acctDlg').addEventListener('keydown',e=>e.stopPropagation());
+$('#adYes').onclick=async()=>{const bs=['adYes','adNo','adClose'].map(i=>$('#'+i));for(const b of bs)b.disabled=true;$('#adMsg').textContent='Deleting… Google may ask you to confirm it is you.';
+  let msg;try{await Net.deleteAccount();msg='Your account and online data were deleted.'}
+  catch(e){msg=e&&e.other?'That was a different Google account, so nothing was deleted. Sign in with the account you want to delete.':/cancel/i.test(String(e&&e.message||e))?'Nothing was deleted.':'Could not finish deleting. Check your connection and try again.'}
+  for(const b of bs)b.disabled=false;openAcct();$('#adMsg').textContent=msg};
 
 
 /* =========================================================
@@ -3256,12 +3316,12 @@ const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capa
 const nativePlugin=n=>{try{return window.Capacitor.registerPlugin?window.Capacitor.registerPlugin(n):window.Capacitor.Plugins[n]}catch(e){return null}};
 const AD_CFG=window.LD_ADS||{}; // set by the app build: {android:'ca-app-pub-…/…', ios:'ca-app-pub-…/…', testing:true}
 const NativeAds={
-  admob:null,ready:false,loading:false,
+  admob:null,ready:false,loading:false,choices:false,
   opts(){const ios=window.Capacitor.getPlatform()==='ios';return{adId:(ios?AD_CFG.ios:AD_CFG.android)||'',isTesting:!!AD_CFG.testing,immersiveMode:true}},
   async init(){
     this.admob=nativePlugin('AdMob');const A=this.admob;if(!A)return;
     try{if(window.Capacitor.getPlatform()==='ios'){const t=await A.trackingAuthorizationStatus();if(t.status==='notDetermined')await A.requestTrackingAuthorization()}}catch(e){}
-    try{const ci=await A.requestConsentInfo();if(ci.isConsentFormAvailable&&ci.status==='REQUIRED')await A.showConsentForm()}catch(e){}
+    try{const ci=await A.requestConsentInfo();if(ci.isConsentFormAvailable&&ci.status==='REQUIRED')await A.showConsentForm();this.choices=ci.privacyOptionsRequirementStatus==='REQUIRED'}catch(e){}
     try{await A.initialize({initializeForTesting:!!AD_CFG.testing});this.preload()}catch(e){}
   },
   preload(){const A=this.admob;if(!A||this.ready||this.loading)return;this.loading=true;
@@ -3280,9 +3340,11 @@ const NativeAds={
   }
 };
 if(NATIVE){
+  $('#infoBtn').hidden=false;
   NativeAds.init();
   try{const SB=nativePlugin('StatusBar');SB&&SB.hide().catch(()=>{})}catch(e){}
   try{const App=nativePlugin('App');App&&App.addListener('backButton',()=>{
+    const dl=$('#acctDlg');if(dl.open){if(!$('#adYes').disabled)dl.close();return}
     if(state==='play')pauseGame();else if(state==='pause')resumeGame();else if(state==='revive')declineRevive();
     else if(state==='over')toMenu();else if(!$('#shop').hidden||!$('#boardScr').hidden)toMenu();else if(state==='menu')App.exitApp()})}catch(e){}
 }

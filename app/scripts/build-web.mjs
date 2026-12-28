@@ -44,7 +44,11 @@ const cloud = {
   android: fs.existsSync(path.join(root, 'android', 'app', 'google-services.json')),
   ios: fs.existsSync(path.join(root, 'ios', 'App', 'App', 'GoogleService-Info.plist')),
 };
-const adsJs = `<script>window.LD_ADS=${JSON.stringify({ android: ads.android.rewarded, ios: ads.ios.rewarded, testing: !!ads.testing })};window.LD_CLOUD=${JSON.stringify(cloud)};</script>`;
+// public pages (privacy policy, account deletion) live on Firebase Hosting, at https://<project id>.web.app
+const gs = path.join(root, 'android', 'app', 'google-services.json');
+const projectId = cloud.android ? JSON.parse(fs.readFileSync(gs, 'utf8')).project_info.project_id : '';
+const site = projectId ? `https://${projectId}.web.app` : '';
+const adsJs = `<script>window.LD_ADS=${JSON.stringify({ android: ads.android.rewarded, ios: ads.ios.rewarded, testing: !!ads.testing })};window.LD_CLOUD=${JSON.stringify(cloud)};window.LD_SITE=${JSON.stringify(site)};</script>`;
 swap('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', adsJs + '\n<script src="lib/three.min.js"></script>');
 html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' + html.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '') + '\n</html>\n';
 if (/https?:\/\/(cdnjs|fonts\.googleapis|cdn\.jsdelivr|unpkg)/.test(html)) throw new Error('build-web: page still loads something from the internet');

@@ -52,8 +52,8 @@ Without `google-services.json` the Android app works as before (offline, no butt
 
 ## Before uploading to the stores
 - `appId` in `capacitor.config.json` (`com.soledriver.game`) is the app's permanent ID in the stores. Change it now if you want a different one (for example `com.yourname.soledriver`); after the first upload it can't be changed.
-- Icon and splash screen: `npx @capacitor/assets generate` from a 1024×1024 `assets/icon.png`.
-- A privacy policy page (required when the app shows ads).
+- Icon and splash screen are in the native projects. Store texts, images and form answers are in `store/`.
+- Privacy policy, account deletion page and `app-ads.txt` are in `site/`. With `google-services.json` in place, run `npm run site`: it signs you in to Firebase and puts them online at `https://<project id>.web.app`. The app links to that address by itself.
 - Android: build a signed **App Bundle (.aab)** in Android Studio (Build → Generate Signed App Bundle) and keep the signing key safe.
 - iOS: in Xcode, Product → Archive, then upload to App Store Connect.
 
