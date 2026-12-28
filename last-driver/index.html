@@ -2097,7 +2097,7 @@ function init3D(){
   renderer.setPixelRatio(Math.min(COARSE?1.75:2,window.devicePixelRatio||1));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   scene=new THREE.Scene();scene.background=new THREE.Color('#0b0e16');scene.fog=new THREE.Fog('#0b0e16',1150,2500);
-  camera=new THREE.PerspectiveCamera(40,W/H,5,7000);
+  camera=new THREE.PerspectiveCamera(40,W/H,30,7000);
   hemiL=new THREE.HemisphereLight('#8796c8','#2b241b',.85);scene.add(hemiL);
   scene.add(new THREE.AmbientLight('#3c4560',.35));
   moon=new THREE.DirectionalLight('#b6c4ee',.75);moon.castShadow=true;
@@ -2291,7 +2291,7 @@ function updateRuins(x,y){
     if(Math.random()<.3)part(f[0]+rand(-13,13),f[1]+rand(-13,13),0,0,rand(.3,.6),pick(['#ff7a2a','#ffb03a','#ff5a1a']),rand(5,10),'fire',5,rand(30,70))}
 }
 /* ---------- river, bridges, overpass ---------- */
-let waterTex=null,overpassMats=[],overpassInk=[],overpassFade=1;
+let waterTex=null,overpassMats=[],overpassInk=[],overpassPre=[],overpassFade=1,overpassHold=0;
 function plNormals(pl){return pl.map((p,i)=>{const a=pl[Math.max(0,i-1)],b=pl[Math.min(pl.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[-dy/l,dx/l]})}
 function ribbonGeo(pl,nrm,o1,y1,o2,y2,uvScale){const pos=[],uv=[],idx=[];let L=0;
   pl.forEach((p,i)=>{if(i)L+=Math.hypot(p[0]-pl[i-1][0],p[1]-pl[i-1][1]);const n=nrm[i];pos.push(p[0]+n[0]*o1,y1,p[1]+n[1]*o1,p[0]+n[0]*o2,y2,p[1]+n[1]*o2);const k=uvScale||128;uv.push(L/k,0,L/k,Math.hypot(o2-o1,y2-y1)/k)});
@@ -2364,8 +2364,9 @@ function buildRiver3D(add){
 }
 function segX(a,b,c,d){const r1x=b[0]-a[0],r1y=b[1]-a[1],r2x=d[0]-c[0],r2y=d[1]-c[1];const den=r1x*r2y-r1y*r2x;if(Math.abs(den)<1e-9)return null;
   const t=((c[0]-a[0])*r2y-(c[1]-a[1])*r2x)/den,u=((c[0]-a[0])*r1y-(c[1]-a[1])*r1x)/den;if(t<0||t>1||u<0||u>1)return null;return[a[0]+r1x*t,a[1]+r1y*t]}
-function buildOverpass3D(add){
-  overpassMats=[];overpassInk=[];overpassFade=1;if(!overpass)return;const O=overpass,P=O.pts,nrm=plNormals(P),HW=OP_HW,TH=10;
+function buildOverpass3D(add0){
+  const parts=[],add=o=>{parts.push(o);return add0(o)};
+  overpassMats=[];overpassInk=[];overpassPre=[];overpassFade=1;overpassHold=0;if(!overpass)return;const O=overpass,P=O.pts,nrm=plNormals(P),HW=OP_HW,TH=10;
   const top=TEX.deck?lam('#e8e8e8',{side:THREE.DoubleSide,map:TEX.deck}):lam('#5d626c',{side:THREE.DoubleSide}),under=lam('#4a4f58',{side:THREE.DoubleSide}),barrier=lam('#a7a59d',{side:THREE.DoubleSide}),pil=lam('#8a8f99'),capMat=lam('#8a8f99'),lipM=lam('#85868a',{side:THREE.DoubleSide});
   const oink=(m,w)=>{overpassInk.push(ink(m,w))};
   overpassMats.push(top,under,barrier,capMat,lipM);
@@ -2381,7 +2382,7 @@ function buildOverpass3D(add){
     for(const sd of [-1,1])meshes.push(add(new THREE.Mesh(ribbonGeoH(pk,nk,sd*(HW-3),hb,sd*(HW-3),z0),under)));
     const a=pk[e-1],n=nk[e-1],bk=new THREE.Mesh(new THREE.PlaneGeometry((HW-3)*2,hb[e-1]),under);bk.position.set(a[0],hb[e-1]/2,a[1]);bk.rotation.y=Math.atan2(-n[1],n[0]);meshes.push(add(bk))}
   // the openings: hazard stripes on the edge and bent railing stubs
-  const hz=[basic('#ffd34a',{transparent:true}),basic('#16181c',{transparent:true})];overpassMats.push(...hz);const rebar=lam('#5a3a2a');
+  const hz=[basic('#ffd34a'),basic('#16181c')];overpassMats.push(...hz);const rebar=lam('#5a3a2a');
   for(const g of O.gaps){let k=0;for(let s=g.s0+6;s<g.s1-4;s+=12,k++){const q=opAt(s),h=opH(s)+1.1;const m=add(new THREE.Mesh(new THREE.BoxGeometry(10,.6,8),hz[k%2]));m.position.set(q.x-q.uy*g.side*(HW-5),h,q.y+q.ux*g.side*(HW-5));m.rotation.y=-Math.atan2(q.uy,q.ux)}
     for(const e of [g.s0,g.s1]){const q=opAt(e),h=opH(e);for(let n=0;n<3;n++){const r=add(new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,rand(10,18),5),rebar));
       r.position.set(q.x-q.uy*g.side*(HW+2)+q.ux*(e===g.s0?4:-4),h+rand(1,6),q.y+q.ux*g.side*(HW+2)+q.uy*(e===g.s0?4:-4));r.rotation.set(rand(-1,1),rand(0,3),Math.PI/2+rand(-.6,.6));overpassMats.push(rebar)}}}
@@ -2390,9 +2391,9 @@ function buildOverpass3D(add){
   const dashes=[];samplePl(P,46,(x,y,ux,uy)=>{const h=opH(opProj(x,y).s);dashes.push([x,h+1.2,y,-Math.atan2(uy,ux)])});
   if(!TEX.deck){const dm=basic('#c9a24a',{transparent:true});overpassMats.push(dm);const ds=instBoxes(dashes,22,.4,3,dm,false);if(ds){ds.receiveShadow=false;add(ds)}}
   // chevrons on the on-ramp so it reads as "drive up here"
-  const cv=basic('#ffd34a',{transparent:true});overpassMats.push(cv);
-  for(let s=14;s<O.RL*.6;s+=34){const q=opAt(s),h=opH(s)+1.3;for(const sd of [-1,1]){const m=add(new THREE.Mesh(new THREE.BoxGeometry(4,.5,26),cv));
-    m.position.set(q.x-q.uy*sd*10,h,q.y+q.ux*sd*10);m.rotation.order='YXZ';m.rotation.y=-Math.atan2(q.uy,q.ux)-sd*.7;m.rotation.x=0}}
+  const cv=basic('#ffd34a');overpassMats.push(cv);
+  for(let s=14;s<O.RL*.6;s+=34){const q=opAt(s),h=opH(s)+1.5,arrow=add(new THREE.Group());arrow.position.set(q.x,h,q.y);arrow.rotation.order='YZX';arrow.rotation.y=-Math.atan2(q.uy,q.ux);arrow.rotation.z=Math.atan((opH(s+10)-opH(s-10))/20);
+    for(const sd of [-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(4,.5,26),cv);m.position.set(0,0,sd*10);m.rotation.y=-sd*.7;arrow.add(m)}}
   // pillars with a cap under the deck
   for(const p of pillars){const H=p.h||O.H;const c=add(new THREE.Mesh(new THREE.CylinderGeometry(p.r,p.r+2,H-TH,12),pil));c.position.set(p.x,(H-TH)/2,p.y);c.castShadow=true;c.receiveShadow=true;ink(c,1);
     const n=nearestOn(P,p.x,p.y),a=P[Math.min(P.length-1,n.i+1)],b=P[n.i];const cap=add(new THREE.Mesh(new THREE.BoxGeometry(28,8,HW*2-8),capMat));cap.position.set(p.x,H-TH-4,p.y);cap.rotation.y=-Math.atan2(a[1]-b[1],a[0]-b[0]);oink(cap,1)}
@@ -2406,6 +2407,10 @@ function buildOverpass3D(add){
   // wrecks stranded up top (they block the deck)
   for(const w of O.wrecks){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(44,10,22),lam(pick(['#5a3a32','#3a4450','#4d4a3a'])));b.position.y=6;const t=new THREE.Mesh(new THREE.BoxGeometry(21,7,19),lam('#22344a'));t.position.set(-2,14.5,0);g.add(b,t);
     g.position.set(w.x,opH(opProj(w.x,w.y).s)+.8,w.y);g.rotation.y=-w.a;g.traverse(o=>{if(o.isMesh){o.castShadow=true;overpassMats.push(o.material)}});add(g)}
+  // while it is see-through, an invisible copy fills the depth buffer first, so only the front surface shows (no layers popping through each other)
+  const dm=new THREE.MeshBasicMaterial({colorWrite:false,transparent:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}),set=new Set(overpassMats),list=[];
+  for(const o of parts)o.traverse(m=>{if(m.isMesh&&set.has(m.material))list.push(m)});
+  for(const m of list){m.renderOrder=21;const d=m.isInstancedMesh?new THREE.InstancedMesh(m.geometry,dm,m.count):new THREE.Mesh(m.geometry,dm);if(m.isInstancedMesh)d.instanceMatrix=m.instanceMatrix;d.renderOrder=20;d.visible=false;m.add(d);overpassPre.push(d)}
 }
 function build3DCity(){
   if(!renderer)return;
@@ -2691,17 +2696,20 @@ function render3D(now,dt){
     camera.setViewOffset(W,H,W/2-sx,H/2-sy,W,H);
     camera.position.set(c.x+Math.cos(t)*dist,dist*.38+16,c.y+Math.sin(t)*dist);camera.lookAt(c.x,10,c.y);tx=c.x;ty=c.y;
   }
-  moon.position.set(tx+380,900,ty-520);moon.target.position.set(tx,0,ty);moon.target.updateMatrixWorld();
+  {const px=1900/moon.shadow.mapSize.x;_tz.set(380,900,-520).normalize();_tx.set(0,1,0).cross(_tz).normalize();_ty.crossVectors(_tz,_tx); // shadows move in whole shadow-map pixels, so their edges do not crawl along bridges and railings
+    const a=tx*_tx.x+ty*_tx.z,b=tx*_ty.x+ty*_ty.z,da=Math.round(a/px)*px-a,db=Math.round(b/px)*px-b,ox=_tx.x*da+_ty.x*db,oy=_tx.y*da+_ty.y*db,oz=_tx.z*da+_ty.z*db;
+    moon.position.set(tx+380+ox,900+oy,ty-520+oz);moon.target.position.set(tx+ox,oy,ty+oz);moon.target.updateMatrixWorld()}
   const cp0=camera.position;
   updateRuins(tx,ty);
   if(waterTex)waterTex.offset.x=(now*.00003)%1;
   if(overpass&&overpassMats.length){let hide=false;const ch=(c.ha||0)+10;
-    if(!c.deck)for(let i=0;i<=8&&!hide;i++){const t=i/8*.5;const sx=lerp(c.x,cp0.x,t),sy=lerp(c.y,cp0.z,t),sh=lerp(ch,cp0.y,t);if(!opNear(sx,sy))continue;const q=opProj(sx,sy);if(q.s>0&&q.s<overpass.L&&q.d<56&&sh<opH(q.s)+10&&opH(q.s)>ch)hide=true}
-    const want=hide?.3:1;if(Math.abs(overpassFade-want)>.01){overpassFade=lerp(overpassFade,want,Math.min(1,dt*8));const tr=overpassFade<.98;for(const m of overpassMats){m.transparent=tr;m.opacity=overpassFade;m.depthWrite=!tr}for(const o of overpassInk)o.visible=!tr}}
+    if(!c.deck)for(let i=0;i<=8&&!hide;i++){const t=i/8*.5;const sx=lerp(c.x,cp0.x,t),sy=lerp(c.y,cp0.z,t),sh=lerp(ch,cp0.y,t);if(!opNear(sx,sy))continue;const q=opProj(sx,sy);const m=overpassHold>0?22:0;if(q.s>-m&&q.s<overpass.L+m&&q.d<56+m&&sh<opH(q.s)+10+m&&opH(q.s)>ch-m*.3)hide=true}
+    if(hide)overpassHold=.45;else if(overpassHold>0&&!c.deck){overpassHold-=dt;hide=true}else overpassHold=0; // wider limits and a short wait before it turns solid again, so it never flips back and forth
+    const want=hide?.3:1;if(Math.abs(overpassFade-want)>.01){overpassFade=lerp(overpassFade,want,Math.min(1,dt*8));const tr=overpassFade<.98;for(const m of overpassMats){m.transparent=tr;m.opacity=overpassFade;m.depthWrite=!tr}for(const o of overpassInk)o.visible=!tr;for(const o of overpassPre)o.visible=tr}}
   // fade buildings that hide the car
-  const cp=camera.position;for(const b of buildings)b.want=1;
+  const cp=camera.position;for(const b of buildings){b.hold=(b.hold||0)-dt;b.want=b.hold>0?.18:1}
   for(let i=1;i<=22;i++){const t=i/22;for(const off of [-34,0,34]){const sx=lerp(c.x+off,cp.x+off,t),sy=lerp(c.y,cp.z,t),sh=lerp(14,cp.y,t);
-    const ti=Math.floor(sy/TILE)*MAPN+Math.floor(sx/TILE);if(sx<0||sy<0||sx>=WORLD||sy>=WORLD)continue;const bi=bIndex[ti];if(bi>=0&&(buildings[bi].top||buildings[bi].h3)+6>sh)buildings[bi].want=.18}}
+    const ti=Math.floor(sy/TILE)*MAPN+Math.floor(sx/TILE);if(sx<0||sy<0||sx>=WORLD||sy>=WORLD)continue;const bi=bIndex[ti];if(bi>=0&&(buildings[bi].top||buildings[bi].h3)+6>sh){buildings[bi].want=.18;buildings[bi].hold=.3}}}
   for(const b of buildings){if(Math.abs(b.fade-b.want)<.01)continue;b.fade=lerp(b.fade,b.want,Math.min(1,dt*8));const tr=b.fade<.98;
     for(const m of b.mats){m.transparent=tr;m.opacity=b.fade;m.depthWrite=!tr}b.mesh.castShadow=!tr;b.ink.visible=!tr;b.lipInk.visible=!tr;if(b.tierInk)b.tierInk.visible=!tr}
   // car
