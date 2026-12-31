@@ -2999,7 +2999,7 @@ const Net={db:null,user:null,uid:null,canWrite:null,board:[],boards:{},status:'l
           d.coins=this.cloud?Math.max(d.coins|0,r.coins|0):Math.max(0,r.coins|0);d.owned=Array.from(new Set([...(r.owned||[]),'sedan']));d.skin=d.owned.includes(r.skin)?r.skin:'sedan';
           if(r.name)d.name=String(r.name).slice(0,16);d.best=Math.max(d.best||0,r.best||0);
           d.mapU=Array.from(new Set([...d.mapU,...(Array.isArray(r.mapU)?r.mapU:[])])).filter(id=>THEMES.some(t=>t.id===id));
-          const rr=r.mapRec||{};for(const k in rr){const a=d.mapRec[k]||(d.mapRec[k]={});for(const f of ['t','boss','level'])a[f]=Math.max(a[f]||0,+rr[k][f]||0)}
+          const rr=r.mapRec||{};for(const k in rr){const a=d.mapRec[k]||(d.mapRec[k]={});if((+rr[k].t||0)>(a.t||0))a.k=rr[k].k|0;for(const f of ['t','boss','level'])a[f]=Math.max(a[f]||0,+rr[k][f]||0)}
           const rm=r.medals||{};for(const k in rm)d.medals[k]=Math.max(d.medals[k]||0,Math.min(3,rm[k]|0));
           if(r.map&&d.mapU.includes(r.map))d.map=r.map;LS.set('ld.profile',d);refreshMenu();if(this.cloud)this.saveProfile()}
         else this.saveProfile();
@@ -3014,7 +3014,7 @@ const Net={db:null,user:null,uid:null,canWrite:null,board:[],boards:{},status:'l
     try{const r=await Cloud.auth.getCurrentUser();if(r&&r.user)await this.signedIn(r.user)}catch(e){}
     renderAcct();
   },
-  async signedIn(u){Cloud.user=u;this.uid=u.uid;this.canWrite=true;renderAcct();await this.loadProfile();renderBoards();renderAcct()},
+  async signedIn(u){Cloud.user=u;this.uid=u.uid;this.canWrite=true;renderAcct();await this.loadProfile();renderBoards();renderAcct();await this.syncBest()},
   async googleSignIn(){
     if(!this.cloud||!Cloud.auth)return;this.signing=true;renderAcct();
     try{const r=await Cloud.auth.signInWithGoogle();if(r&&r.user)await this.signedIn(r.user)}
@@ -3031,7 +3031,7 @@ const Net={db:null,user:null,uid:null,canWrite:null,board:[],boards:{},status:'l
       if(!r||!r.user)throw new Error('cancelled');
       if(r.user.uid!==uid){await this.signOut();const e=new Error('other');e.other=true;throw e}
       await this.db.doc('scores/'+uid).del();await this.db.doc('users/'+uid).del();
-      await Cloud.auth.deleteUser();
+      await Cloud.auth.deleteUser();LS.set('ld.owner',null);
     }catch(e){if(this.uid===uid)this.canWrite=true;throw e}
     await this.signOut();
   },
@@ -3039,6 +3039,18 @@ const Net={db:null,user:null,uid:null,canWrite:null,board:[],boards:{},status:'l
     if(!this.db||!this.uid||this.canWrite===false)return;const d=Profile.data;
     const body={coins:d.coins,owned:d.owned.slice(),skin:d.skin,name:d.name,best:d.best,map:d.map,mapU:d.mapU.slice(),mapRec:JSON.parse(JSON.stringify(d.mapRec)),medals:Object.assign({},d.medals)};
     this.saving=this.saving.then(()=>this.db.doc(this.profPath()).set(body)).catch(()=>{});
+  },
+  // sends bests made on this phone before signing in, or while offline, to the leaderboard. Only for the first account used on the phone, so one drive can't fill two rows.
+  async syncBest(){
+    const uid=this.uid;if(!this.cloud||!uid)return;const own=LS.get('ld.owner',null);if(own&&own!==uid)return;if(!own)LS.set('ld.owner',uid);
+    try{
+      const s=await this.db.doc('scores/'+uid).get(),prev=(s.exists&&s.data())||{},d=Profile.data;let up=false,top=null;
+      const body={name:d.name,skin:d.skin,at:Date.now(),time:+prev.time||0,kills:prev.kills|0,level:prev.level|0};
+      for(const th of THEMES){const f='t_'+th.id,r=d.mapRec[th.id]||{},t=Math.round((+r.t||0)*10)/10,o=+prev[f]||0;if(t>o)up=true;if(Math.max(t,o)>0)body[f]=Math.max(t,o);if(t>body.time){body.time=t;top=r}}
+      if(!up||this.uid!==uid||!this.canWrite)return;
+      if(top){body.kills=top.k|0;body.level=top.level|0}
+      await this.db.doc('scores/'+uid).set(body);
+    }catch(e){} // offline: tried again the next time the game opens
   },
   async submit(run){
     if(!this.db)return{ok:false,msg:'The global leaderboard is not available in this view. Your best is saved on this device.'};
@@ -3067,7 +3079,7 @@ function boardHTML(limit,key){
   const rows=(Net.boards[key]||[]).slice(0,limit);
   if(!rows.length)return '<div class="board-empty">No scores on this board yet. The first driver to survive takes the top spot.</div>';
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return '<ol class="board">'+rows.map((r,i)=>`<li class="${r.id===Net.uid?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(String(r.name||'Driver').slice(0,16))}</span><span class="kl">${(r.kills|0)} kills</span><span class="tm">${fmtTime(+r[f]||0)}</span></li>`).join('')+'</ol>';
+  return '<ol class="board">'+rows.map((r,i)=>`<li class="${r.id===Net.uid?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(String(r.name||'Driver').slice(0,16))}</span><span class="kl">${r.kills|0?(r.kills|0)+' kills':''}</span><span class="tm">${fmtTime(+r[f]||0)}</span></li>`).join('')+'</ol>';
 }
 let boardTab='all';
 function renderBoards(){
@@ -3226,7 +3238,7 @@ function mapsTick(final){
   if(!G||!G.map)return;const d=Profile.data,id=G.map;let changed=false;
   const rec=d.mapRec[id]||(d.mapRec[id]={t:0,boss:0,level:0});
   const t=Math.floor(G.t),bk=G.bossKills||0;
-  if(final||t>rec.t+9||bk>rec.boss||G.level>rec.level){if(G.t>rec.t)rec.t=Math.round(G.t*10)/10;rec.boss=Math.max(rec.boss,bk);rec.level=Math.max(rec.level,G.level);changed=true}
+  if(final||t>rec.t+9||bk>rec.boss||G.level>rec.level){if(G.t>rec.t){rec.t=Math.round(G.t*10)/10;rec.k=G.kills}rec.boss=Math.max(rec.boss,bk);rec.level=Math.max(rec.level,G.level);changed=true}
   for(const m of MAPS){if(!m.need||m.need.map!==id||mapOpen(m.id))continue;
     if(needVal(m,null,true)>=m.need.v){d.mapU.push(m.id);changed=true;G.notes.unshift([mapName(m.id)+' unlocked!','A new map · pick it on the home screen','unlock'])}}
   const have=d.medals[id]||0;let n=have;while(n<3&&G.t>=MEDALS[n].t)n++;
