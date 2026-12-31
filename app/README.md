@@ -40,9 +40,9 @@ The app has a **Sign in with Google** button on the home screen. Signing in save
 2. **Build → Authentication → Get started → Sign-in method → Google → Enable**, pick a support email, Save.
 3. **Build → Firestore Database → Create database** (production mode, a region near your players). Open the **Rules** tab, paste `firestore.rules` from this folder, **Publish**.
 4. **Project settings → Your apps → Android**: package name `com.soledriver.game` (the `appId` in `capacitor.config.json`).
-   Add the **SHA-1** of your signing key. Debug key, on Windows:
-   `keytool -list -v -alias androiddebugkey -keypass android -storepass android -keystore %USERPROFILE%\.android\debug.keystore`
-   (keytool is in Android Studio's `jbr\bin` folder). Add your release key's SHA-1 too, and later the one Google Play shows under *App integrity*.
+   Add this **SHA-1**, the key of all test builds (`android/app/debug.keystore`):
+   `06:BC:B7:E3:F3:DA:F0:B2:9E:FC:0D:B5:A7:CD:3C:80:C8:DE:C1:71`
+   Later, add the SHA-1 that Google Play shows under *App integrity* too.
 5. Download **google-services.json** and put it in `android/app/`.
 6. `npm run sync`. The build prints `Google sign-in on (android)`. Run the app: the Google button is at the top of the home screen.
 
