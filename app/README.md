@@ -23,15 +23,10 @@ On a Mac: `npm run ios` opens the project in Xcode.
 ## After changing the game
 Every time `last-driver/index.html` changes, run `npm run sync` again (or `npm run android` / `npm run ios`).
 
-## Switching to real ads (when your AdMob account is ready)
-In AdMob, create an app for Android and one for iOS. In each one, create a **Rewarded** ad unit.
-Then edit `ads.config.json`:
-- `appId`: the app ID (contains `~`)
-- `rewarded`: the ad unit ID (contains `/`)
-- `testing`: `false`
-
-Run `npm run sync`. The IDs are written into the page, `AndroidManifest.xml` and `Info.plist` automatically.
-Keep `testing: true` while you test on your own phone. Clicking real ads on your own app can get your AdMob account banned.
+## Ads (AdMob)
+The IDs are in `ads.config.json` (`appId` contains `~`, `rewarded` contains `/`). `npm run sync` writes them into the page, `AndroidManifest.xml` and `Info.plist`.
+Android uses the real IDs. Debug builds (Run in Android Studio, test APKs) always show Google's test ads; only a signed release build shows real ones. Don't tap real ads in your own app: AdMob can ban the account.
+iOS still has test IDs. Before releasing it, create an iOS app and a **Rewarded** unit in AdMob and put the IDs there.
 
 ## Google sign-in, online save and leaderboard (Firebase)
 The app has a **Sign in with Google** button on the home screen. Signing in saves coins, cars, maps and medals to the player's Google account and puts their times on a global leaderboard (per map). The button only appears once Firebase is set up:

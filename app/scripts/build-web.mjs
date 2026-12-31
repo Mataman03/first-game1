@@ -70,4 +70,4 @@ if (fs.existsSync(plist)) {
   p = p.replace(/<key>GADApplicationIdentifier<\/key>\s*<string>[^<]*<\/string>/, `<key>GADApplicationIdentifier</key>\n\t<string>${ads.ios.appId}</string>`);
   fs.writeFileSync(plist, p);
 }
-console.log('www built' + (ads.testing ? ' (AdMob TEST ads)' : '') + (cloud.android || cloud.ios ? ' · Google sign-in on (' + Object.keys(cloud).filter(k => cloud[k]).join(', ') + ')' : ' · Google sign-in off (no google-services.json yet)'));
+console.log('www built' + (ads.testing ? ' (AdMob TEST ads)' : ' (real ads in store builds, test ads in debug builds)') + (cloud.android || cloud.ios ? ' · Google sign-in on (' + Object.keys(cloud).filter(k => cloud[k]).join(', ') + ')' : ' · Google sign-in off (no google-services.json yet)'));

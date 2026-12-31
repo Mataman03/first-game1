@@ -3339,14 +3339,15 @@ function startRun(){
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const nativePlugin=n=>{try{return window.Capacitor.registerPlugin?window.Capacitor.registerPlugin(n):window.Capacitor.Plugins[n]}catch(e){return null}};
 const AD_CFG=window.LD_ADS||{}; // set by the app build: {android:'ca-app-pub-…/…', ios:'ca-app-pub-…/…', testing:true}
+const AD_TEST=!!AD_CFG.testing||!!(window.Capacitor&&window.Capacitor.DEBUG); // test builds never show real ads: tapping your own ads can get the AdMob account banned
 const NativeAds={
   admob:null,ready:false,loading:false,choices:false,
-  opts(){const ios=window.Capacitor.getPlatform()==='ios';return{adId:(ios?AD_CFG.ios:AD_CFG.android)||'',isTesting:!!AD_CFG.testing,immersiveMode:true}},
+  opts(){const ios=window.Capacitor.getPlatform()==='ios';return{adId:(ios?AD_CFG.ios:AD_CFG.android)||'',isTesting:AD_TEST,immersiveMode:true}},
   async init(){
     this.admob=nativePlugin('AdMob');const A=this.admob;if(!A)return;
     try{if(window.Capacitor.getPlatform()==='ios'){const t=await A.trackingAuthorizationStatus();if(t.status==='notDetermined')await A.requestTrackingAuthorization()}}catch(e){}
     try{const ci=await A.requestConsentInfo();if(ci.isConsentFormAvailable&&ci.status==='REQUIRED')await A.showConsentForm();this.choices=ci.privacyOptionsRequirementStatus==='REQUIRED'}catch(e){}
-    try{await A.initialize({initializeForTesting:!!AD_CFG.testing});this.preload()}catch(e){}
+    try{await A.initialize({initializeForTesting:AD_TEST});this.preload()}catch(e){}
   },
   preload(){const A=this.admob;if(!A||this.ready||this.loading)return;this.loading=true;
     A.prepareRewardVideoAd(this.opts()).then(()=>{this.ready=true}).catch(()=>{}).finally(()=>{this.loading=false})},
