@@ -3,8 +3,8 @@
 **App name:** Sole Driver
 **Category:** Game → Action
 **Email:** salantgames1@gmail.com
-**Website:** `https://<firebase project id>.web.app`
-**Privacy policy:** `https://<firebase project id>.web.app/privacy.html`
+**Website:** `https://soledriver-game.web.app`
+**Privacy policy:** `https://soledriver-game.web.app/privacy.html`
 
 Images in this folder: `icon-512.png`, `feature-1024x500.png`, `screen-1` to `screen-6` (1080×1920).
 
@@ -47,7 +47,7 @@ How long can you keep driving?
 - **App access:** everything works without signing in.
 - **Target audience:** 13 and over. Don't select younger ages: the privacy policy and ad setup aren't made for children.
 - **Content rating:** answer yes to violence, against fantasy characters (zombies), with blood. No gambling, no chat. Players' chosen names are visible on the leaderboard.
-- **Data safety**, encrypted in transit, deletion URL `https://<firebase project id>.web.app/delete-account.html`:
+- **Data safety**, encrypted in transit, deletion URL `https://soledriver-game.web.app/delete-account.html`:
   - Name, email, user ID: collected, optional, for account management
   - Game progress and scores: collected, optional, for app functionality
   - Device or other IDs, approximate location, app interactions, diagnostics: collected and shared by AdMob, for advertising, analytics and fraud prevention. Check against Google's current AdMob data disclosure page before you submit.
