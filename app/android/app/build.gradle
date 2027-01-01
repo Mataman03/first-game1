@@ -25,9 +25,21 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // ./gradlew bundleRelease -PkeyProps=/path/to/key.properties (storeFile, storePassword, keyAlias, keyPassword). Never commit that file or the key.
+        if (project.hasProperty('keyProps')) {
+            def k = new Properties()
+            file(project.property('keyProps')).withInputStream { k.load(it) }
+            upload {
+                storeFile file(k.storeFile)
+                storePassword k.storePassword
+                keyAlias k.keyAlias
+                keyPassword k.keyPassword
+            }
+        }
     }
     buildTypes {
         release {
+            if (project.hasProperty('keyProps')) signingConfig signingConfigs.upload
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
