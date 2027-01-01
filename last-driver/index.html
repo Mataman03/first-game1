@@ -1306,7 +1306,7 @@ const ICON={
   cash:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5" fill="#ffb23f"/>',
 };
 const UPG=[
-  {id:'ram',name:'Bull Bar',tag:'Ram',max:5,desc:l=>`Ram damage +35% (total +${35*l}%)`},
+  {id:'ram',name:'Bull Bar',tag:'Ram',max:5,desc:l=>`Ram zombies +35% (total +${35*l}%) · Smash trees +10%`},
   {id:'turret',name:'Auto Turret',tag:'Weapon',max:5,desc:l=>l===1?'Shoots the nearest zombie':l===3?'Twin barrels':l===5?'Bullets pierce through':'Faster fire, more damage'},
   {id:'saws',name:'Spinning Saws',tag:'Weapon',max:5,desc:l=>l<=4?`${l} saw${l>1?'s':''} circling the car`:'Bigger, sharper saws'},
   {id:'mines',name:'Mine Dropper',tag:'Weapon',max:5,desc:l=>l===1?'Drops a mine behind you every few seconds':'More frequent, stronger mines'},
@@ -3385,8 +3385,8 @@ const Shop={preview:null};
 const METERS=[
   {k:'hp',label:'Health',min:80,max:260,fmt:v=>v+' HP',d:v=>(v>0?'+':'')+v},
   {k:'speed',label:'Speed',min:170,max:310,fmt:v=>Math.round(v*.4)+' km/h',d:v=>(v>0?'+':'')+Math.round(v*.4)},
-  {k:'bump',label:'Bump power',min:.6,max:2.6,fmt:v=>'×'+v.toFixed(2),d:v=>(v>0?'+':'')+v.toFixed(2)}, // trees, lamp posts and wrecks
-  {k:'ram',label:'Ram damage',min:.7,max:2,fmt:v=>'×'+v.toFixed(2),d:v=>(v>0?'+':'')+v.toFixed(2)},
+  {k:'ram',label:'Ram zombies',min:.7,max:2,fmt:v=>'×'+v.toFixed(2),d:v=>(v>0?'+':'')+v.toFixed(2)},
+  {k:'bump',label:'Smash trees',min:.6,max:2.6,fmt:v=>'×'+v.toFixed(2),d:v=>(v>0?'+':'')+v.toFixed(2)}, // trees, lamp posts and wrecks
 ];
 const segOf=(m,v)=>clamp(Math.round((v-m.min)/(m.max-m.min)*9)+1,1,10);
 function renderShop(){
@@ -3398,7 +3398,7 @@ function renderShop(){
     let pic;if(Thumbs[sk.id]){pic=document.createElement('img');pic.src=Thumbs[sk.id];pic.alt=''}else{pic=document.createElement('span');pic.className='ph';pic.style.background=`linear-gradient(135deg,${sk.body},${sk.trim})`}
     const sub=document.createElement('span');sub.className='sub';
     const h=document.createElement('h3');h.textContent=sk.name;
-    const mini=document.createElement('span');mini.className='mini';mini.textContent=`${sk.hp} HP · ${Math.round(sk.speed*.4)} km/h · ×${sk.ram.toFixed(2)}`;
+    const mini=document.createElement('span');mini.className='mini';mini.textContent=`${sk.hp} HP · ${Math.round(sk.speed*.4)} km/h`;
     sub.append(h,mini);
     const st=document.createElement('span');st.className='st '+(on?'on':owned?'own':'price');st.textContent=on?'Driving':owned?'Owned':sk.price+' coins';
     b.append(pic,sub,st);b.onclick=()=>{Shop.preview=sk.id;renderShop()};list.appendChild(b);
