@@ -18,7 +18,8 @@ The city is walled off and the dead are in every street. There is no way out. Ge
 • One-finger driving: drag where you want to go
 • Pick upgrades as you level up: spinning saws, homing rockets, a tesla coil and more
 • Chain kills into combos and hit the nitro
-• Four maps with hills, bridges and jumps
+• Four maps, each with its own look, plus hills, bridges and jumps
+• Knock down trees to crush zombies and grab bonuses
 • Eight cars, each with its own health, speed and ramming power
 • Mini-bosses, medals and daily challenges
 • Play offline, or sign in with Google to save online and join the leaderboard
@@ -35,7 +36,8 @@ How long can you keep driving?
 • נהיגה באצבע אחת: גוררים לכיוון שרוצים לנסוע
 • בוחרים שדרוגים בכל עליית רמה: מסורים מסתובבים, טילים מתבייתים, סליל טסלה ועוד
 • צוברים קומבו ומפעילים ניטרו
-• ארבע מפות עם גבעות, גשרים וקפיצות
+• ארבע מפות, לכל אחת מראה משלה, עם גבעות, גשרים וקפיצות
+• מפילים עצים על זומבים ומקבלים בונוסים
 • שמונה מכוניות, לכל אחת חיים, מהירות וכוח נגיחה משלה
 • מיני-בוסים, מדליות ואתגרים יומיים
 • משחקים בלי אינטרנט, או מתחברים עם Google לשמירה אונליין ולטבלת השיאים
