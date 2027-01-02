@@ -1,0 +1,12 @@
+{
+  "_readme": "AdMob IDs. Android has the real ones; iOS still has Google's test ids until an iOS app is created in AdMob. Test (debug) builds always show test ads. Set testing to true to force test ads everywhere.",
+  "testing": false,
+  "android": {
+    "appId": "ca-app-pub-3628065751372646~3234798574",
+    "rewarded": "ca-app-pub-3628065751372646/8569575258"
+  },
+  "ios": {
+    "appId": "ca-app-pub-3940256099942544~1458002511",
+    "rewarded": "ca-app-pub-3940256099942544/1712485313"
+  }
+}

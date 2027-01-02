@@ -1,0 +1,21 @@
+{
+  "appId": "com.soledriver.game",
+  "appName": "Sole Driver",
+  "webDir": "www",
+  "backgroundColor": "#0d1018",
+  "android": {
+    "backgroundColor": "#0d1018"
+  },
+  "ios": {
+    "backgroundColor": "#0d1018",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": false,
+      "providers": [
+        "google.com"
+      ]
+    }
+  }
+}
