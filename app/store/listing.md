@@ -21,7 +21,7 @@ The city is walled off and the dead are in every street. There is no way out. Ge
 • Four maps, each with its own look, plus hills, bridges and jumps
 • Knock down trees to crush zombies and grab bonuses
 • Eight cars, each with its own health, speed and ramming power
-• Mini-bosses, medals and daily challenges
+• Mini-bosses, medals, daily challenges and a daily reward
 • Play offline, or sign in with Google to save online and join the leaderboard
 
 How long can you keep driving?
@@ -39,7 +39,7 @@ How long can you keep driving?
 • ארבע מפות, לכל אחת מראה משלה, עם גבעות, גשרים וקפיצות
 • מפילים עצים על זומבים ומקבלים בונוסים
 • שמונה מכוניות, לכל אחת חיים, מהירות וכוח נגיחה משלה
-• מיני-בוסים, מדליות ואתגרים יומיים
+• מיני-בוסים, מדליות, אתגרים יומיים ופרס יומי
 • משחקים בלי אינטרנט, או מתחברים עם Google לשמירה אונליין ולטבלת השיאים
 
 כמה זמן תצליחו להמשיך לנסוע?

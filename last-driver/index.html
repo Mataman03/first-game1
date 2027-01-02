@@ -87,9 +87,6 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
 .pill b{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
 .pill.coins b{color:#a86b00}
 .top5{width:100%;padding:14px 14px 12px}
-.music-btn{align-self:flex-end;font:400 14px var(--display);padding:7px 14px;cursor:pointer;transform:rotate(-1deg)}
-.music-btn:active{transform:translate(3px,3px) rotate(-1deg);box-shadow:2px 2px 0 var(--ink)}
-.music-btn[aria-pressed="false"]{background:#cfc8b8;color:#5a5446}
 .top5 h3{font-size:22px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}
 .top5 h3 small{font:500 12px var(--body);color:#5a5446}
 .top5 .board li{background:#e6dfcf;color:var(--ink);border:2px solid var(--ink);padding:5px 9px}
@@ -446,17 +443,14 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
 #menu .sq svg{width:clamp(26px,4.6vh,38px);height:clamp(26px,4.6vh,38px)}
 .hchip{background:var(--paper2);color:var(--ink);font:400 14px var(--display);padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:42px;white-space:nowrap;transition:transform .08s,box-shadow .08s}
 .hchip:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
-#homeMusic{width:46px;justify-content:center;font-size:22px;padding:0;transform:rotate(-2deg);position:relative;align-self:auto}
-#homeMusic:active{transform:translate(3px,3px) rotate(-2deg)}
-#homeMusic[aria-pressed="false"]::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:3px;background:#c0392b;transform:rotate(-40deg);border-radius:2px}
 .acct .gl{width:20px;height:20px;display:inline-flex;flex:none}.acct .gl svg{width:100%;height:100%}
 .acct .av{width:26px;height:26px;border-radius:50%;background:var(--sodium);border:2px solid var(--ink);display:inline-grid;place-items:center;font:400 13px var(--display);overflow:hidden;flex:none}
 .acct .av[hidden]{display:none}.acct .av img{width:100%;height:100%;object-fit:cover}
 .acct .at{max-width:15ch;overflow:hidden;text-overflow:ellipsis}
 .acct.on{background:#e3f1df}
-.info-btn,.music-btn{flex:none}.h-acts .acct{min-width:0;flex:0 1 auto}
+.info-btn{flex:none}.h-acts .acct{min-width:0;flex:0 1 auto}
 .info-btn{width:42px;justify-content:center;padding:0!important;font-size:18px}
-.acctdlg{margin:auto;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px 18px;font:500 15px/1.4 var(--body)}
+.acctdlg{box-sizing:border-box;margin:auto;width:min(390px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px 18px;font:500 15px/1.4 var(--body)}
 .acctdlg::backdrop{background:rgba(7,8,11,.7)}
 .acctdlg h2{font:400 20px var(--display);margin:0 0 6px}.acctdlg p{margin:6px 0;overflow-wrap:anywhere}
 .acctdlg .btn{display:block;width:100%;min-height:44px;margin-top:8px}.acctdlg .btn[hidden]{display:none}.acctdlg .btn:disabled{opacity:.5}
@@ -466,8 +460,16 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
 @media (max-width:640px) and (max-height:700px){.pv-card{padding:10px 14px;gap:7px}.meters{gap:4px}}
 @media (max-width:760px){#menu:not(.app) .district{max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 .info-btn svg{width:22px;height:22px}
+.gift-btn{position:relative}.gift-btn.ready{background:var(--sodium)}.gift-btn.ready::after{content:"";position:absolute;right:-6px;top:-6px;width:13px;height:13px;border-radius:50%;background:#e23b2e;border:2.5px solid var(--ink)}
+#giftGet{background:var(--sodium);color:var(--ink);font:400 20px var(--display)}
+.gifts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.gifts li{position:relative;display:grid;justify-items:center;gap:3px;padding:7px 2px 8px;border:2.5px solid var(--ink);border-radius:10px;background:#e6dfcf;font:700 12px var(--body);color:#5a5446}
+.gifts li b{font:400 18px/1 var(--display);color:var(--ink)}.gifts li i{width:20px;height:20px;border-radius:50%;background:#ffc93c;border:2.5px solid var(--ink);box-shadow:inset -3px -3px 0 #d99a1c;box-sizing:border-box}
+.gifts li:last-child{grid-column:span 2}.gifts li:last-child i{width:20px;box-shadow:inset -3px -3px 0 #d99a1c,9px 0 0 -2.5px #ffc93c,9px 0 0 0 var(--ink);margin-right:9px}
+.gifts li.got{background:#cfe3c8}.gifts li.got i{background:#3fae5a;box-shadow:none}.gifts li.got i::after{content:"";display:block;width:4px;height:8px;margin:1px auto 0;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.gifts li.now{background:var(--sodium);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:52px;padding:8px 2px;border:0;border-bottom:2px solid rgba(7,8,11,.14);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.setrow span{display:grid;gap:2px}.setrow b{font-weight:700;font-size:16px}.setrow small{font-size:13px;color:#5a5446}
+.setrow[hidden]{display:none}.setrow span{display:grid;gap:2px}.setrow b{font-weight:700;font-size:16px}.setrow small{font-size:13px;color:#5a5446}
 .setrow i{flex:none;position:relative;width:54px;height:30px;border-radius:16px;border:2.5px solid var(--ink);background:#cfc8b8;transition:background .15s}
 .setrow i::after{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:var(--ink);transition:transform .15s}
 .setrow[aria-checked="true"] i{background:#3fae5a}.setrow[aria-checked="true"] i::after{transform:translateX(24px)}
@@ -553,7 +555,7 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
   #menu .medal{flex-direction:row;gap:4px}#menu .medal svg{width:20px;height:20px}#menu #mapInfo{margin-top:3px}
   #menu .mapcard .goal{font-size:11.5px}#menu .mapcard .gtxt{display:none}#menu .mapcard .buy{margin-top:4px;padding:3px}
   #menu .daily{padding:5px 10px}#menu .daily h3{font-size:14px}
-  #menu .hchip{min-height:34px;padding:3px 10px}#homeMusic{width:38px;font-size:18px}
+  #menu .hchip{min-height:34px;padding:3px 10px}
   #menu .top5{padding:6px 10px}#menu .top5 h3{font-size:14px;margin-bottom:4px}
 }
 /* bottom of the home screen: Drive is the biggest button, then Garage, then Scores */
@@ -683,7 +685,7 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
         <div class="h-acts">
         <button class="stk hchip acct" id="acctBtn" hidden><span class="gl" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span><span class="av" id="acctAv" hidden></span><span class="at" id="acctTxt">Sign in with Google</span></button>
         <button class="stk hchip info-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.7l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a7.300 7.300 0 0 0-1.700-1l-.4-2.600a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.5L9 5.100a7.300 7.300 0 0 0-1.700 1l-2.500-1a.5.5 0 0 0-.6.2l-2 3.400a.5.5 0 0 0 .1.7L4.500 11a7.600 7.600 0 0 0 0 2l-2.100 1.600a.5.5 0 0 0-.1.7l2 3.400c.1.2.4.3.6.2l2.500-1a7.300 7.300 0 0 0 1.700 1l.4 2.600c0 .3.200.5.5.5h4c.3 0 .5-.2.5-.5l.4-2.600a7.300 7.300 0 0 0 1.700-1l2.500 1c.2.1.5 0 .6-.2l2-3.400a.5.5 0 0 0-.1-.7zM12 15.500a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7z"/></svg></button>
-        <button class="stk hchip music-btn" id="homeMusic" aria-pressed="true" aria-label="Music">&#9835;</button>
+        <button class="stk hchip info-btn gift-btn" id="giftBtn" aria-label="Daily reward" title="Daily reward"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 7h-2.200A3 3 0 0 0 12 4.800 3 3 0 0 0 6.200 7H4a1 1 0 0 0-1 1v3h8V7h2v4h8V8a1 1 0 0 0-1-1zM9 7a1 1 0 1 1 1-1v1zm6 0h-1V6a1 1 0 1 1 1 1zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 0v8h6a1 1 0 0 0 1-1v-7z"/></svg></button>
       </div>
         <div class="pills">
           <div class="stk pill"><span>Best</span><b id="mBest">--:--</b></div>
@@ -720,6 +722,13 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
     </div>
   </section>
 
+  <dialog class="stk acctdlg" id="giftDlg" aria-labelledby="giftTitle">
+    <h2 id="giftTitle">Daily reward</h2>
+    <p id="giftTxt"></p>
+    <ol class="gifts" id="giftList"></ol>
+    <button class="btn" id="giftGet"></button>
+    <button class="btn" id="giftClose">Close</button>
+  </dialog>
   <!-- ACCOUNT + PRIVACY (native app) -->
   <dialog class="stk acctdlg" id="setDlg" aria-labelledby="setTitle">
     <h2 id="setTitle">Settings</h2>
@@ -727,6 +736,7 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
     <button class="setrow" role="switch" id="setSound"><span><b>Sound</b></span><i></i></button>
     <button class="setrow" role="switch" id="setMusicSw"><span><b>Music</b></span><i></i></button>
     <button class="setrow" role="switch" id="setEngineSw"><span><b>Engine sound</b></span><i></i></button>
+    <button class="setrow" role="switch" id="setBuzz"><span><b>Vibration</b></span><i></i></button>
     <button class="btn" id="setAcct" hidden>Account &amp; privacy</button>
     <button class="btn" id="setClose">Close</button>
   </dialog>
@@ -1212,7 +1222,15 @@ function noise(t,dur,vol,type,f1,f2,q,dest){
   const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(dest||sfxBus);s.start(t,Math.random()*.5);s.stop(t+dur+.05);
 }
 const SFX_GAP={hit:.045,splat:.06,shot:.07,xp:.035,coin:.05,zap:.09,hurt:.14,groan:.5,skid:.3,crash:.2,boom:.06,click:.03,combo:.035,tier:.2,nitro:.5,comboEnd:.3};
-function sfx(name,arg){
+/* vibration: the phone's own haptics in the app, navigator.vibrate in a phone browser */
+const BUZZ_SFX={hurt:'hit',crash:'hit',nitro:'heavy',boss:'boss',die:'die',level:'tick',chest:'hit'};
+const BUZZ={tick:['LIGHT',12,150],hit:['MEDIUM',28,220],heavy:['HEAVY',50,250],boss:[0,350,900],die:[0,500,900]}; // strength, ms, shortest gap
+const Buzz={on:LS.get('ld.buzz',true),next:0,h:null,
+  ok(){return NATIVE||(COARSE&&!!navigator.vibrate)},
+  go(k){if(!this.on||!G&&state!=='menu')return;const b=BUZZ[k],now=performance.now();if(now<this.next&&b[1]<300)return;this.next=now+b[2];
+    try{if(NATIVE){this.h=this.h||nativePlugin('Haptics');const r=b[0]?this.h.impact({style:b[0]}):this.h.vibrate({duration:b[1]});if(r&&r.catch)r.catch(()=>{})}else if(COARSE&&navigator.vibrate)navigator.vibrate(b[1])}catch(e){}}
+};
+function sfx(name,arg){if(BUZZ_SFX[arguments[0]]&&!attract)Buzz.go(BUZZ_SFX[arguments[0]]);
   if(!AC||muted||AC.state!=='running')return;const t=AC.currentTime;const gap=SFX_GAP[name]??.03;
   if(lastSfx[name]&&t-lastSfx[name]<gap)return;lastSfx[name]=t;
   switch(name){
@@ -1472,7 +1490,7 @@ function landJump(c){
   const R=70+t*70,dmg=(25+40*t)*(.7+.3*S.ram);
   queryZ(c.x,c.y,R,z=>{const d=Math.hypot(z.x-c.x,z.y-c.y)||1;hurt(z,z.type==='boss'?dmg*.4:dmg,(z.x-c.x)/d*480,(z.y-c.y)/d*480,'ram')});
   G.rings.push({x:c.x,y:c.y,r:0,max:R,t:0,dur:.35,col:'#ffd34a'});for(let i=0;i<14;i++){const a=i/14*6.28;part(c.x+Math.cos(a)*20,c.y+Math.sin(a)*20,Math.cos(a)*rand(140,260),Math.sin(a)*rand(140,260),.5,'rgba(120,110,100,.7)',rand(5,9),'smoke')}
-  shake(4+t*5);sfx('boom');G.jumps=(G.jumps||0)+1;const bonus=1+Math.round(t*3);G.coins+=bonus;
+  shake(4+t*5);sfx('boom');if(!attract)Buzz.go('heavy');G.jumps=(G.jumps||0)+1;const bonus=1+Math.round(t*3);G.coins+=bonus;
   if(G.boostT<=0&&!(G.boostCd>0))G.boost=Math.min(100,G.boost+12);
   addNum(c.x,c.y,60,'AIR '+t.toFixed(1)+'s · +'+bonus,'tier');questAdd('jump',1);
 }
@@ -1689,7 +1707,7 @@ function hurt(z,dmg,kx,ky,src){
   if(z.hp<=0)killZ(z);else if(dmg>=1)sfx('hit');
 }
 function killZ(z){
-  z.dead=true;G.kills++;sfx('splat');if(!G.dead)questKill(z);
+  z.dead=true;G.kills++;sfx('splat');if(z.src==='ram'&&!attract&&!G.dead)Buzz.go(z.type==='brute'||z.type==='boss'?'heavy':'tick');if(!G.dead)questKill(z);
   if(!G.dead){const before=comboMult();G.combo++;G.comboT=COMBO_WINDOW;G.bestCombo=Math.max(G.bestCombo,G.combo);sfx('combo',G.combo);
     if(comboMult()>before){sfx('tier');addNum(G.car.x,G.car.y,60,'×'+comboMult(),'tier')}
     if(G.boostT<=0&&!(G.boostCd>0))G.boost=Math.min(100,G.boost+(z.type==='boss'?50:1.4+Math.min(2.1,G.combo/20)));
@@ -1711,7 +1729,7 @@ function killZ(z){
     dropPick('chest',z.x,z.y,1,false);G.boss=null;G.bossKills=(G.bossKills||0)+1;G.slowCd=0;slowMo(1.3);G.hitstop=.12;banner(z.name+' down','A supply crate dropped');explode(z.x,z.y,90,0,0,'#ff7a5a');
   }else{
     const mul=comboMult();dropPick('xp',z.x,z.y,xp*mul,false);
-    if(Math.random()<S.coin*(z.type==='brute'?4:1)*(mul>1?1.5:1))dropPick('coin',z.x,z.y,(z.type==='brute'?3:1)*mul,false);
+    if(Math.random()<S.coin*(z.type==='brute'?4:1))dropPick('coin',z.x,z.y,(z.type==='brute'?3:1)*(mul>=5?2:1),false); // kills grow fast in a long drive, so a combo only doubles coins
     if(Math.random()<S.med)dropPick('med',z.x,z.y,1,false);
   }
   if(z.type==='bloater')explode(z.x,z.y,95,55,20,'#b9cc55');
@@ -3189,6 +3207,7 @@ const Net={db:null,user:null,uid:null,canWrite:null,board:[],boards:{},status:'l
           d.mapU=Array.from(new Set([...d.mapU,...(Array.isArray(r.mapU)?r.mapU:[])])).filter(id=>THEMES.some(t=>t.id===id));
           const rr=r.mapRec||{};for(const k in rr){const a=d.mapRec[k]||(d.mapRec[k]={});if((+rr[k].t||0)>(a.t||0))a.k=rr[k].k|0;for(const f of ['t','boss','level'])a[f]=Math.max(a[f]||0,+rr[k][f]||0)}
           const rm=r.medals||{};for(const k in rm)d.medals[k]=Math.max(d.medals[k]||0,Math.min(3,rm[k]|0));
+          if(r.gift&&r.gift.day>((d.gift||{}).day||''))d.gift={day:String(r.gift.day),n:clamp(r.gift.n|0,1,7)};
           if(r.map&&d.mapU.includes(r.map))d.map=r.map;LS.set('ld.profile',d);refreshMenu();if(this.cloud)this.saveProfile()}
         else this.saveProfile();
       }catch(e){}
@@ -3225,7 +3244,7 @@ const Net={db:null,user:null,uid:null,canWrite:null,board:[],boards:{},status:'l
   },
   saveProfile(){
     if(!this.db||!this.uid||this.canWrite===false)return;const d=Profile.data;
-    const body={coins:d.coins,owned:d.owned.slice(),skin:d.skin,name:d.name,best:d.best,map:d.map,mapU:d.mapU.slice(),mapRec:JSON.parse(JSON.stringify(d.mapRec)),medals:Object.assign({},d.medals)};
+    const body={coins:d.coins,owned:d.owned.slice(),skin:d.skin,name:d.name,best:d.best,map:d.map,mapU:d.mapU.slice(),mapRec:JSON.parse(JSON.stringify(d.mapRec)),medals:Object.assign({},d.medals),gift:Object.assign({day:'',n:0},d.gift)};
     this.saving=this.saving.then(()=>this.db.doc(this.profPath()).set(body)).catch(()=>{});
   },
   // a new driver name shows on the leaderboard right away, not only at the next record
@@ -3323,6 +3342,20 @@ $('#adYes').onclick=async()=>{const bs=['adYes','adNo','adClose'].map(i=>$('#'+i
 const SCREENS=['menu','shop','boardScr','levelup','pause','over','revive','adScr'];
 function showScreen(id){for(const s of SCREENS)$('#'+s).hidden=s!==id;$('#hud').hidden=!(state==='play'||state==='levelup'||state==='pause'||state==='dead');
   if(state!=='play'){input.joy=null;$('#joy').hidden=true}}
+/* ---------- daily reward: one a day, seven days in a row, then around again. A missed day starts over ---------- */
+const GIFTS=[50,75,100,125,150,200,500];let giftSeen='';
+function giftState(){const g=Profile.data.gift||{day:'',n:0},t=dayKey();const ready=t>g.day;const kept=g.day===dayKey(1);return{ready,n:ready?(kept?g.n%7+1:1):g.n}} // n: the day to collect, or the day collected today
+function renderGift(){
+  const {ready,n}=giftState();$('#giftBtn').classList.toggle('ready',ready);$('#giftBtn').setAttribute('aria-label',ready?'Daily reward, ready to collect':'Daily reward');
+  $('#giftList').innerHTML=GIFTS.map((v,i)=>{const d=i+1,c=d<n||(!ready&&d===n)?'got':ready&&d===n?'now':'';return `<li class="${c}"><span>Day ${d}</span><i></i><b>${v}</b></li>`}).join('');
+  const e=new Date();e.setHours(24,0,0,0);const m=Math.max(1,Math.ceil((e-Date.now())/60000));
+  $('#giftTxt').textContent=ready?'Come back every day for bigger rewards. Miss a day and you start again from day 1.':'Collected! Next reward in '+(m>=60?Math.floor(m/60)+'h ':'')+m%60+'m.';
+  const b=$('#giftGet');b.hidden=!ready;b.textContent='Collect '+GIFTS[(n||1)-1]+' coins';
+}
+function openGift(){const d=$('#giftDlg');renderGift();if(!d.open)d.showModal()}
+function takeGift(){const {ready,n}=giftState();if(!ready)return renderGift();const d=Profile.data;d.coins+=GIFTS[n-1];d.gift={day:dayKey(),n};Profile.save();sfx('chest');Buzz.go('hit');refreshMenu();$('#giftClose').focus({preventScroll:true})}
+// opens by itself once a day on the home screen, but never before a player's first drive
+function offerGift(){if(state!=='menu'||$('#menu').hidden||!giftState().ready||giftSeen===dayKey()||!(Profile.data.best>0)||document.querySelector('dialog[open]')||document.activeElement===$('#nick'))return;giftSeen=dayKey();openGift()}
 /* ---------- daily challenges: three a day, same for everyone, coins when done ---------- */
 const QUESTS=[
   {id:'saw',n:[60,110],r:[110,170],t:n=>`Kill ${n} zombies with Spinning Saws`},
@@ -3339,7 +3372,7 @@ const QUESTS=[
   {id:'combo',n:[40,90],r:[100,170],one:true,t:n=>`Hit a ${n}-kill combo`},
 ];
 const SRC_Q={saw:'saw',fire:'fire',zap:'zap',shot:'shot',ram:'ram',blast:'blast'};
-const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayKey=back=>{const d=new Date();if(back)d.setDate(d.getDate()-back);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function ensureDaily(){
   const key=dayKey();const D=Profile.data.daily;if(D&&D.day===key&&Array.isArray(D.list))return D;
   let h=2166136261;for(const ch of key){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}const rnd=mulberry32(h>>>0);
@@ -3408,7 +3441,7 @@ setInterval(saveRun,2000);
 window.addEventListener('resize',()=>fitMini());
 window.addEventListener('pagehide',saveRun);
 function refreshMenu(){
-  renderDaily($('#dailyList'));
+  renderDaily($('#dailyList'));renderGift();
   const sr=savedRun();$('#contBtn').hidden=!sr;
   if(sr){const th=THEMES.find(t=>t.id===sr.theme);$('#contInfo').textContent=fmtTime(sr.g.t)+' · Lv '+sr.g.level+(th?' · '+th.name:'')}
   renderMapCard();
@@ -3603,7 +3636,7 @@ if(NATIVE){
   NativeAds.init();
   try{const SB=nativePlugin('StatusBar');SB&&SB.hide().catch(()=>{})}catch(e){}
   try{const App=nativePlugin('App');App&&App.addListener('backButton',()=>{
-    if($('#setDlg').open)return $('#setDlg').close();const dl=$('#acctDlg');if(dl.open){if(!$('#adYes').disabled)dl.close();return}
+    for(const q of ['#setDlg','#giftDlg'])if($(q).open)return $(q).close();const dl=$('#acctDlg');if(dl.open){if(!$('#adYes').disabled)dl.close();return}
     if(state==='play')pauseGame();else if(state==='pause')resumeGame();else if(state==='revive')declineRevive();
     else if(state==='over')toMenu();else if(!$('#shop').hidden||!$('#boardScr').hidden)toMenu();else if(state==='menu')App.exitApp()})}catch(e){}
 }
@@ -3620,7 +3653,7 @@ const Ads={
   }
 };
 /* garage: watch an ad, get coins */
-const COIN_AD=50;let coinMsgT=0;
+const COIN_AD=150;let coinMsgT=0;
 function coinMsg(t){clearTimeout(coinMsgT);$('#coinMsg').textContent=t;if(t)coinMsgT=setTimeout(()=>{$('#coinMsg').textContent=''},3200)}
 function watchCoins(){
   if(state!=='menu'||$('#shop').hidden)return;coinMsg('');
@@ -3663,7 +3696,7 @@ async function gameOver(){
   refreshMenu();
   setTimeout(()=>{const b=$('#againBtn');if(b&&state==='over')b.focus({preventScroll:true})},50);
 }
-function toMenu(){saveRun();if(G&&state!=='menu')mapsTick(true);MAP_VIEW=null;state='menu';G=null;attract=null;Shop.preview=null;showScreen('menu');refreshMenu();renderBoards()}
+function toMenu(){saveRun();if(G&&state!=='menu')mapsTick(true);MAP_VIEW=null;state='menu';G=null;attract=null;Shop.preview=null;showScreen('menu');refreshMenu();renderBoards();offerGift()}
 function pauseGame(){if(state!=='play')return;state='pause';saveRun();
   const owned=EVOS.filter(e=>G.E[e.id]).map(e=>'★ '+e.name).concat(UPG.filter(u=>G.L[u.id]>0).map(u=>u.name+' '+G.L[u.id])).join(' · ');$('#pauseBuild').textContent=owned?'Your build: '+owned:'No upgrades yet.';renderDaily($('#pauseDaily'));showScreen('pause')}
 function resumeGame(){if(state!=='pause')return;state='play';showScreen(null)}
@@ -3679,14 +3712,15 @@ $('#dqBtn').onclick=()=>{const dq=$('#dq');const open=!dq.classList.contains('op
 /* settings: nitro sits under the left thumb, left-hand mode moves it to the right */
 let lefty=LS.get('ld.lefty',false);
 const muteLabel=()=>{document.body.classList.toggle('lefty',lefty);
-  for(const [id,v] of [['setLefty',lefty],['setSound',!muted],['setMusicSw',musicOn],['setEngineSw',engineOn]])$('#'+id).setAttribute('aria-checked',!!v);
-  $('#setLeftyTxt').textContent='Nitro button on the '+(lefty?'right':'left');const hm=$('#homeMusic');hm.setAttribute('aria-pressed',musicOn);hm.setAttribute('aria-label',musicOn?'Music on':'Music off');hm.title=musicOn?'Music on':'Music off'};muteLabel();
+  for(const [id,v] of [['setLefty',lefty],['setSound',!muted],['setMusicSw',musicOn],['setEngineSw',engineOn],['setBuzz',Buzz.on]])$('#'+id).setAttribute('aria-checked',!!v);
+  $('#setLeftyTxt').textContent='Nitro button on the '+(lefty?'right':'left');};muteLabel();
 $('#setSound').onclick=()=>{audioInit();setMuted(!muted);muteLabel()};
 $('#setEngineSw').onclick=()=>{audioInit();setEngine(!engineOn);muteLabel()};
 $('#setMusicSw').onclick=()=>{audioInit();setMusic(!musicOn);muteLabel()};
+$('#setBuzz').hidden=!Buzz.ok();$('#setBuzz').onclick=()=>{Buzz.on=!Buzz.on;LS.set('ld.buzz',Buzz.on);muteLabel();Buzz.go('heavy')};
 $('#setLefty').onclick=()=>{lefty=!lefty;LS.set('ld.lefty',lefty);muteLabel()};
+$('#giftBtn').onclick=openGift;$('#giftGet').onclick=takeGift;$('#giftClose').onclick=()=>$('#giftDlg').close();$('#giftDlg').addEventListener('keydown',e=>e.stopPropagation());
 $('#setBtn').onclick=$('#pauseSet').onclick=()=>{muteLabel();$('#setAcct').hidden=!NATIVE||state!=='menu';$('#setDlg').showModal()};$('#setClose').onclick=()=>$('#setDlg').close();$('#setDlg').addEventListener('keydown',e=>e.stopPropagation());
-$('#homeMusic').onclick=()=>{audioInit();if(muted)setMuted(false);setMusic(!musicOn);muteLabel()};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('click')});
 $('#nick').addEventListener('change',e=>{const v=e.target.value.trim().slice(0,14);if(v){Profile.data.name=v;Profile.save();Net.syncName()}});
 $('#nick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()});
@@ -3739,5 +3773,5 @@ if(typeof THREE==='undefined'||!init3D()){
 }else{
   requestAnimationFrame(frame);
 }
-Net.init();
+Promise.race([Net.init(),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(()=>setTimeout(offerGift,500)); // the online save loads first, so a reward taken on another phone counts
 </script>
