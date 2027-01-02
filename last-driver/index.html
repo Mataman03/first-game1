@@ -586,6 +586,35 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
   #menu .sq.r{width:86px;height:86px;font-size:15px}#menu .sq.l{width:70px;height:70px;font-size:13px}
   #menu .sq.r svg{width:32px;height:32px}
 }
+/* portrait phones: the car is the picture, so the cards shrink to one line of chips above it and one map bar below it */
+@media (max-width:760px) and (orientation:portrait){
+  #menu.home .home-grid{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"logo logo" "pills daily" "slot slot" "map map" "dock dock";gap:8px;position:relative}
+  #menu.app .home-grid{grid-template-rows:auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"acts acts" "logo logo" "pills daily" "slot slot" "map map" "dock dock"}
+  #menu.home .district,#menu .plate-field label{display:none}
+  #menu .pills{gap:8px;justify-content:flex-start}
+  #menu .pill,#menu .pill:nth-child(1),#menu .pill:nth-child(2){flex:0 1 auto;flex-direction:row;align-items:center;gap:6px;min-height:36px;padding:2px 10px;box-sizing:border-box;transform:none;white-space:nowrap}
+  #menu .pill span{font-size:12px;letter-spacing:0}#menu .pill b{font-size:17px}
+  #menu .pill.coins span{display:none}#menu .pill.coins::before{content:"";width:13px;height:13px;border-radius:50%;background:#ffc93c;border:2.5px solid var(--ink);box-shadow:inset -2px -2px 0 #d99a1c;flex:none}
+  #menu .sq .badge{display:none}
+  #menu .daily{position:static;transform:none;width:auto;min-height:36px;padding:2px 10px;display:flex;align-items:center}
+  #menu .daily h3{font:700 12px var(--body);align-items:center;gap:6px;margin:0!important;white-space:nowrap;text-transform:none;letter-spacing:0;color:#5a5446}
+  #menu .daily h3 .dl{display:none}#menu .daily h3 small{font:400 17px var(--display);color:var(--ink)}#menu .daily h3 small .dn{display:none}
+  #menu .daily .dmini,#menu .daily[open] .dmini{display:none}
+  #menu .daily .dpop{left:0;right:0;top:auto;margin-top:26px;z-index:6}
+  #menu .mapcard{transform:none}
+  #menu .mapcard:not(.locked){background:none;border-color:transparent;box-shadow:none;padding:0}
+  #menu .mapcard .mrow{gap:10px}#menu .mapcard .marr{width:48px;height:48px;font-size:28px}
+  #menu .mapcard .mname small{display:none}
+  #menu .mapcard:not(.locked) .mname b{color:var(--paper);font-size:23px;text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+  #menu .mapcard:not(.locked) #mapInfo{position:relative;margin:-20px 58px 0}
+  #menu .mapcard:not(.locked) .mname{padding-bottom:20px}
+  #menu .mapcard:not(.locked) .medal{color:var(--paper);text-shadow:1px 1px 2px #000,0 0 3px #000}#menu .mapcard .medals{gap:12px}#menu .medal svg{width:18px;height:18px}
+  #menu .mapcard .mbest{display:none}
+  #menu .dock{gap:12px}#menu .dock-mid{gap:8px}
+  #menu .ilplate input{font-size:18px;padding:2px 8px;min-height:36px}
+  #menu .drive{font-size:clamp(36px,12vw,54px);padding:clamp(4px,1vh,10px) 10px clamp(8px,1.4vh,14px)}
+  #menu .sq.r{height:clamp(54px,8.4vh,76px)}#menu .sq.l{height:clamp(48px,7.2vh,64px)}
+}
 #menu .side{padding-bottom:6px}
 #menu .side>*{box-sizing:border-box}
 @media (min-width:761px) and (max-height:520px){
@@ -657,7 +686,7 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
         <button class="stk hchip music-btn" id="homeMusic" aria-pressed="true" aria-label="Music">&#9835;</button>
       </div>
         <div class="pills">
-          <div class="stk pill"><span>Your best</span><b id="mBest">--:--</b></div>
+          <div class="stk pill"><span>Best</span><b id="mBest">--:--</b></div>
           <div class="stk pill coins"><span>Coins</span><b id="mCoins">0</b></div>
         </div>
         <div class="stk mapcard" id="mapCard">
@@ -666,7 +695,7 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
             <button class="marr" id="mapNext" aria-label="Next map">&#8250;</button></div>
           <div id="mapInfo"></div>
         </div>
-        <details class="stk daily" id="dailyBox"><summary><h3>Daily challenges <small id="dailySum"></small></h3><span class="dmini" id="dailyMini"></span></summary><div class="dpop"><div id="dailyList" class="qlist"></div><small class="dreset" id="dailyReset"></small></div></details>
+        <details class="stk daily" id="dailyBox"><summary><h3><span>Daily<span class="dl"> challenges</span></span> <small id="dailySum"></small></h3><span class="dmini" id="dailyMini"></span></summary><div class="dpop"><div id="dailyList" class="qlist"></div><small class="dreset" id="dailyReset"></small></div></details>
         <div class="stk top5">
           <h3>Longest alive <small id="miniState"></small></h3>
           <div id="miniBoard"></div>
@@ -679,7 +708,7 @@ kbd{background:var(--plate-2);border:1px solid var(--line);border-bottom-width:3
         <div class="dock-mid">
           <div class="plate-field">
             <label for="nick">Your driver name <span class="lb">· shown on the leaderboard</span><span id="mSkin" hidden></span></label>
-            <div class="ilplate"><span class="strip">SD<i>ZONE 1</i></span><input id="nick" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="done"><button type="button" class="pedit" id="nickEdit" aria-label="Change your driver name"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8L20.7 7z"/></svg>Edit</button></div>
+            <div class="ilplate"><span class="strip">YOUR<i>NAME</i></span><input id="nick" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="done"><button type="button" class="pedit" id="nickEdit" aria-label="Change your driver name"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8L20.7 7z"/></svg>Edit</button></div>
           </div>
           <button class="cont" id="contBtn" hidden><span class="ct">&#9654; Continue drive</span><small id="contInfo"></small></button>
           <button class="drive" id="playBtn">Drive! <kbd>Enter</kbd></button>
@@ -2065,7 +2094,7 @@ function updateFx(dt){
 /* ---------- attract mode behind menus ---------- */
 let attract=null;
 function updateAttract(dt){
-  if(!G){newGame();attract={t:0};const md=document.getElementById('mDistrict');if(md)md.textContent=THEME.name+' · '+THEME.sub}
+  if(!G){newGame();attract={t:0};for(const t of trees)if(dist2(t.x,t.y,SHOW.x,SHOW.y)<460*460){t.hide=true;t.dirty=true} /* nothing between the home screen camera and the car */const md=document.getElementById('mDistrict');if(md)md.textContent=THEME.name+' · '+THEME.sub}
   attract.t+=dt;const c=G.car;c.x=SHOW.x;c.y=SHOW.y;c.vx=c.vy=0;c.a=-Math.PI/2+.35;
   for(const z of G.z){z.wob+=dt*2;if(!z.wd||Math.random()<dt*.4)z.wd=Math.random()*Math.PI*2;
     const d=Math.hypot(z.x-c.x,z.y-c.y);if(d<230)z.wd=Math.atan2(z.y-c.y,z.x-c.x);
@@ -2660,8 +2689,8 @@ function syncTrees(){if(!treeIM)return;let ch=false;
   trees.forEach((t,i)=>{if(!t.dirty)return;t.dirty=false;ch=true;const f=t.fall||0,fa=t.fa||0;
     _lq.setFromAxisAngle(_lv.set(Math.sin(fa),0,-Math.cos(fa)),f);_lb.compose(_lv.set(t.x,groundH(t.x,t.y)-1+Math.sin(f)*2.5,t.y),_lq,_l1);
     const put=(im,k,p,s,r,z)=>{_o.position.set(p[0],p[1],p[2]);_o.rotation.set(r[0],r[1],r[2]);_o.scale.set(Math.max(.001,s[0]*z),Math.max(.001,s[1]*z),Math.max(.001,s[2]*z));_o.updateMatrix();im.setMatrixAt(k,_lm.multiplyMatrices(_lb,_o.matrix))};
-    const w=t.big?1.15:.8,leaf=t.leaf==null?1:t.leaf;put(treeIM.tr,i,[0,t.len/2,0],[w,t.len,w],[0,t.rot,0],1);
-    t.parts.forEach((q,k)=>put(treeIM.cn,t.k0+k,q.p,q.s,q.r,leaf));t.fr.forEach((q,k)=>put(treeIM.fr,t.f0+k,q,[1,1,1],[0,0,0],f>0?0:1))});
+    const w=t.big?1.15:.8,leaf=t.hide?0:t.leaf==null?1:t.leaf;put(treeIM.tr,i,[0,t.len/2,0],[w,t.len,w],[0,t.rot,0],t.hide?0:1);
+    t.parts.forEach((q,k)=>put(treeIM.cn,t.k0+k,q.p,q.s,q.r,leaf));t.fr.forEach((q,k)=>put(treeIM.fr,t.f0+k,q,[1,1,1],[0,0,0],f>0||t.hide?0:1))});
   _o.rotation.set(0,0,0);_o.scale.set(1,1,1);
   if(ch)for(const k in treeIM)treeIM[k].instanceMatrix.needsUpdate=true;
 }
@@ -2849,9 +2878,9 @@ function render3D(now,dt){
   }else{
     const r=slotRect();const t=now*.00016;
     let dist=230,sx=W/2,sy=H/2;
-    if(r){sx=r.left+r.width/2;sy=r.top+r.height/2;const f=H/(2*Math.tan(camera.fov*Math.PI/360));dist=clamp(56*f/(.42*Math.min(r.width,r.height*1.3)),170,620)}
+    if(r){sx=r.left+r.width/2;sy=r.top+r.height/2;const f=H/(2*Math.tan(camera.fov*Math.PI/360));const tall=H>W;dist=clamp(56*f/((tall?.56:.42)*Math.min(r.width,r.height*(tall?1.7:1.3))),170,620)}
     camera.setViewOffset(W,H,W/2-sx,H/2-sy,W,H);
-    camera.position.set(c.x+Math.cos(t)*dist,dist*.38+16,c.y+Math.sin(t)*dist);camera.lookAt(c.x,10,c.y);tx=c.x;ty=c.y;
+    camera.position.set(c.x+Math.cos(t)*dist,dist*.46+16,c.y+Math.sin(t)*dist);camera.lookAt(c.x,10,c.y);tx=c.x;ty=c.y;
   }
   {const px=1900/moon.shadow.mapSize.x;_tz.set(380,900,-520).normalize();_tx.set(0,1,0).cross(_tz).normalize();_ty.crossVectors(_tz,_tx); // shadows move in whole shadow-map pixels, so their edges do not crawl along bridges and railings
     const a=tx*_tx.x+ty*_tx.z,b=tx*_ty.x+ty*_ty.z,da=Math.round(a/px)*px-a,db=Math.round(b/px)*px-b,ox=_tx.x*da+_ty.x*db,oy=_tx.y*da+_ty.y*db,oz=_tx.z*da+_ty.z*db;
@@ -3266,7 +3295,7 @@ function renderDaily(el,compact){
     const bar=document.createElement('i');bar.className='qb';const f=document.createElement('i');f.style.width=(100*Math.min(1,q.p/q.goal)).toFixed(1)+'%';bar.append(f);
     const pr=document.createElement('small');pr.className='qp';pr.textContent=q.done?'Done':(shown+' / '+q.n+(Q.scale?' min':''));
     row.append(t,rw,bar,pr);el.append(row)}
-  const sm=$('#dailySum');if(sm){const dn=D.list.filter(q=>q.done).length;sm.textContent=dn+' / '+D.list.length+' done'}
+  const sm=$('#dailySum');if(sm){const dn=D.list.filter(q=>q.done).length;sm.innerHTML=dn+'/'+D.list.length+'<span class="dn"> done</span>'}
   const mini=$('#dailyMini');if(mini){mini.innerHTML='';for(const q of D.list){const i=document.createElement('i');if(q.done)i.className='done';const b=document.createElement('b');b.style.width=(100*Math.min(1,q.p/q.goal)).toFixed(0)+'%';i.append(b);mini.append(i)}}
   const left=$('#dailyReset');if(left){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);const mins=Math.max(1,Math.round((m-n)/60000));left.textContent='New challenges in '+(mins>=60?Math.floor(mins/60)+'h '+(mins%60)+'m':mins+'m')}
 }
