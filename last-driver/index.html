@@ -1275,14 +1275,14 @@ const Music={step:0,next:0,timer:null,intensity:0,BPM:[88,106,114,126],
    skins & upgrades
    ========================================================= */
 const SKINS=[
-  {id:'sedan',name:'Family Sedan',price:0,hp:120,speed:225,ram:1,bump:1,body:'#56789c',roof:'#41607f',trim:'#26333f'},
-  {id:'taxi',name:'Night Taxi',price:250,hp:110,speed:255,ram:.9,bump:0.9,body:'#f2c230',roof:'#dcae22',trim:'#1d1d1d',taxi:true},
-  {id:'police',name:'Patrol Car',price:500,hp:140,speed:245,ram:1.15,bump:1.3,body:'#eef0f2',roof:'#22305a',trim:'#22305a',police:true},
-  {id:'pickup',name:'Farm Pickup',price:800,hp:175,speed:210,ram:1.45,bump:1.7,body:'#8a5530',roof:'#6e4224',trim:'#2d1d12',bed:true},
-  {id:'sport',name:'Sports Coupe',price:1200,hp:100,speed:300,ram:1,bump:0.8,body:'#c8202c',roof:'#9c1520',trim:'#1a1a1a',stripe:'#f4f4f4',spoiler:true},
-  {id:'icecream',name:'Ice Cream Truck',price:1800,hp:230,speed:195,ram:1.65,bump:2.3,body:'#f6d2e2',roof:'#ffffff',trim:'#7a4e63',long:true,cone:true},
-  {id:'army',name:'Army Jeep',price:2600,hp:240,speed:240,ram:1.8,bump:2.5,body:'#5a6e3c',roof:'#45552d',trim:'#2c3520',camo:true},
-  {id:'gold',name:'Solid Gold',price:4000,hp:210,speed:285,ram:1.75,bump:1.9,body:'#e8b84a',roof:'#c99426',trim:'#6b4b10',shine:true},
+  {id:'sedan',name:'Family Sedan',price:0,hp:120,speed:225,ram:1,body:'#56789c',roof:'#41607f',trim:'#26333f'},
+  {id:'taxi',name:'Night Taxi',price:250,hp:110,speed:255,ram:.9,body:'#f2c230',roof:'#dcae22',trim:'#1d1d1d',taxi:true},
+  {id:'police',name:'Patrol Car',price:500,hp:140,speed:245,ram:1.15,body:'#eef0f2',roof:'#22305a',trim:'#22305a',police:true},
+  {id:'pickup',name:'Farm Pickup',price:800,hp:175,speed:210,ram:1.45,body:'#8a5530',roof:'#6e4224',trim:'#2d1d12',bed:true},
+  {id:'sport',name:'Sports Coupe',price:1200,hp:100,speed:300,ram:1,body:'#c8202c',roof:'#9c1520',trim:'#1a1a1a',stripe:'#f4f4f4',spoiler:true},
+  {id:'icecream',name:'Ice Cream Truck',price:1800,hp:230,speed:195,ram:1.65,body:'#f6d2e2',roof:'#ffffff',trim:'#7a4e63',long:true,cone:true},
+  {id:'army',name:'Army Jeep',price:2600,hp:240,speed:240,ram:1.8,body:'#5a6e3c',roof:'#45552d',trim:'#2c3520',camo:true},
+  {id:'gold',name:'Solid Gold',price:4000,hp:210,speed:285,ram:1.75,body:'#e8b84a',roof:'#c99426',trim:'#6b4b10',shine:true},
 ];
 const skinById=id=>SKINS.find(s=>s.id===id)||SKINS[0];
 
@@ -1306,7 +1306,7 @@ const ICON={
   cash:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5" fill="#ffb23f"/>',
 };
 const UPG=[
-  {id:'ram',name:'Bull Bar',tag:'Ram',max:5,desc:l=>`Ram zombies +35% (total +${35*l}%) · Smash trees +10%`},
+  {id:'ram',name:'Bull Bar',tag:'Ram',max:5,desc:l=>`Ram power +35% (total +${35*l}%)`},
   {id:'turret',name:'Auto Turret',tag:'Weapon',max:5,desc:l=>l===1?'Shoots the nearest zombie':l===3?'Twin barrels':l===5?'Bullets pierce through':'Faster fire, more damage'},
   {id:'saws',name:'Spinning Saws',tag:'Weapon',max:5,desc:l=>l<=4?`${l} saw${l>1?'s':''} circling the car`:'Bigger, sharper saws'},
   {id:'mines',name:'Mine Dropper',tag:'Weapon',max:5,desc:l=>l===1?'Drops a mine behind you every few seconds':'More frequent, stronger mines'},
@@ -1380,7 +1380,7 @@ function stats(){
   const L=G.L;
   return{
     maxSpeed:G.car.skin.speed*(1+.12*L.nitro)*(G.boostT>0?1.6:1),accel:G.car.skin.speed*1.3*(1+.15*L.nitro)*(G.boostT>0?2.4:1),maxHp:G.car.skin.hp+25*L.engine,armor:G.E&&G.E.juggernaut?.65:Math.min(.5,.1*L.armor),regen:.6*L.repair,
-    bump:G.car.skin.bump*(1+.1*L.ram)*(G.boostT>0?1.5:1),magnet:95*(1+.4*L.magnet),xpMul:1+.15*L.learn,ram:G.car.skin.ram*(1+.35*L.ram)*(G.boostT>0?2.5:1),coin:.06*(1+.4*L.luck),med:.012*(1+.4*L.luck)
+    bump:Math.pow(G.car.skin.ram*(1+.35*L.ram),1.5)*(G.boostT>0?1.5:1),magnet:95*(1+.4*L.magnet),xpMul:1+.15*L.learn,ram:G.car.skin.ram*(1+.35*L.ram)*(G.boostT>0?2.5:1),coin:.06*(1+.4*L.luck),med:.012*(1+.4*L.luck)
   };
 }
 /* ---------- combo, nitro boost, feel ---------- */
@@ -1502,7 +1502,7 @@ function resolveSolid(o,r,self){
 /* ---------- street objects that react: wrecks get shoved, bins and crates fly, lamp posts topple ---------- */
 const POLE_SNAP=.6,GRASS_K=.75; // share of the car's base speed needed to fell a lamp post; top speed on grass
 function carStop(c,nx,ny,bounce,keep){const vn=c.vx*nx+c.vy*ny;if(vn>=0)return 0;c.vx-=vn*nx*bounce;c.vy-=vn*ny*bounce;c.vx*=keep;c.vy*=keep;return -vn}
-const keepSpeed=(loss,b)=>1-Math.min(.9,loss/b); // share of its speed a car with bump power b keeps
+const keepSpeed=(loss,b)=>1-Math.min(.9,loss/b); // share of its speed a car keeps; b grows with its ram power
 function carProps(c){
   const ha=c.ha||0,B=S&&S.bump||1,give=clamp(.75/B,.3,.85);
   for(const p of props){if(p.fly)continue;const dx=c.x-p.x,dy=c.y-p.y,rr=c.r+p.r;if(dx>rr||dx<-rr||dy>rr||dy<-rr)continue;const d2=dx*dx+dy*dy;if(d2>=rr*rr)continue;
@@ -3385,8 +3385,7 @@ const Shop={preview:null};
 const METERS=[
   {k:'hp',label:'Health',min:80,max:260,fmt:v=>v+' HP',d:v=>(v>0?'+':'')+v},
   {k:'speed',label:'Speed',min:170,max:310,fmt:v=>Math.round(v*.4)+' km/h',d:v=>(v>0?'+':'')+Math.round(v*.4)},
-  {k:'ram',label:'Ram zombies',min:.7,max:2,fmt:v=>'×'+v.toFixed(2),d:v=>(v>0?'+':'')+v.toFixed(2)},
-  {k:'bump',label:'Smash trees',min:.6,max:2.6,fmt:v=>'×'+v.toFixed(2),d:v=>(v>0?'+':'')+v.toFixed(2)}, // trees, lamp posts and wrecks
+  {k:'ram',label:'Ram power',min:.7,max:2,fmt:v=>'×'+v.toFixed(2),d:v=>(v>0?'+':'')+v.toFixed(2)},
 ];
 const segOf=(m,v)=>clamp(Math.round((v-m.min)/(m.max-m.min)*9)+1,1,10);
 function renderShop(){
