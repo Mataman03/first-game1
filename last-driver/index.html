@@ -1375,8 +1375,9 @@ const ZT={
   runner:{hp:14,speed:112,r:11,dmg:6,mass:.8,xp:1,col:'#8a6c4d',head:'#c9b190'},
   bloater:{hp:42,speed:60,r:17,dmg:0,mass:2,xp:3,col:'#8ea23f',head:'#c9d66b'},
   spitter:{hp:32,speed:54,r:13,dmg:6,mass:1.2,xp:3,col:'#3f8270',head:'#88c7a6'},
-  brute:{hp:160,speed:42,r:22,dmg:18,mass:6,xp:6,col:'#5f4f73',head:'#9a88a8'},
+  brute:{hp:160,speed:42,r:22,dmg:18,mass:6,xp:6,col:'#7a55b0',head:'#b795e0'},
 };
+const WALKC=['#6f8a55','#6f8a55','#5b7f8c','#9a6a4a','#8c5560','#7c7a52']; // shirts
 const BOSS={
   butcher:{name:'The Butcher',hp:1000,speed:74,r:36,dmg:26,col:'#8a3a36',head:'#c98070'},
   brood:{name:'Brood Mother',hp:1200,speed:46,r:40,dmg:20,col:'#6d7a33',head:'#b6c46a'},
@@ -1628,7 +1629,8 @@ function hpMul(){return 1+G.t/140}
 function spawnZombie(type,pos){
   const T=ZT[type];const p=pos||findSpawn(40,240);if(!p)return null;
   const m=hpMul();const z={type,x:p.x,y:p.y,kx:0,ky:0,r:T.r,hp:T.hp*m,maxHp:T.hp*m,speed:T.speed*rand(.9,1.1)*(1+Math.min(.35,G.t/900)),dmg:T.dmg*(1+G.t/400),mass:T.mass,xp:T.xp,
-    col:T.col,head:T.head,atk:0,flash:0,a:0,saw:0,fire:0,ram:0,shoot:rand(1,2.5),wob:Math.random()*10,dead:false};
+    col:T.col,head:T.head,atk:0,flash:0,a:0,saw:0,fire:0,ram:0,shoot:rand(1,2.5),wob:Math.random()*10,v:Math.random(),dead:false};
+  if(type==='walker')z.col=pick(WALKC);
   G.z.push(z);return z;
 }
 function spawnBoss(){
@@ -1695,7 +1697,7 @@ function killZ(z){
     if(G.recent.length>=7){slowMo(.55);G.recent.length=0}}
   const kind=z.type==='boss'?'fly':deathKind(z);
   if(kind==='fly'&&G.corpses.length<40){const sp=Math.hypot(z.kx,z.ky);const a=sp>5?Math.atan2(z.ky,z.kx):Math.random()*6.28;const v=Math.max(60,Math.min(420,sp*1.3));
-    G.corpses.push({x:z.x,y:z.y,h:z.zh||0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vh:z.type==='boss'?180:rand(120,140)+v*.6,spin:0,vs:rand(6,12)*(Math.random()<.5?-1:1),a:z.a,r:z.r,col:z.col,head:z.head,type:z.type,t:1.4,bounced:false})
+    G.corpses.push({x:z.x,y:z.y,h:z.zh||0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vh:z.type==='boss'?180:rand(120,140)+v*.6,spin:0,vs:rand(6,12)*(Math.random()<.5?-1:1),a:z.a,r:z.r,col:z.col,head:z.head,type:z.type,boss:z.boss,v:z.v,t:1.4,bounced:false})
     for(let i=0;i<5;i++)part(z.x,z.y,Math.cos(a)*v*rand(.3,.9)+rand(-60,60),Math.sin(a)*v*rand(.3,.9)+rand(-60,60),rand(.6,1.1),pick(['#7a1520','#5a0f18','#9a2a2a',z.col]),rand(2.5,4.5),'dot',z.r,rand(120,280))}
   else if(kind==='gib')spawnGibs(z);
   else if(kind==='pop')popBloater(z);
@@ -1726,14 +1728,14 @@ function deathKind(z){
   if(s==='blast')return'gib';
   if(s==='fire')return'burn';
   if(s==='zap')return'shock';
-  if(s==='saw')return Math.random()<.75?'slice':'gib';
+  if(s==='saw')return z.type!=='brute'&&Math.random()<.75?'slice':'gib';
   if(s==='void')return'implode';
   if(s==='shot')return z.lastDmg>=35||Math.random()<.3?'headpop':'crumple';
   return'crumple';
 }
 function startDeath(z,kind){
   const d=z.sdir==null?Math.random()*6.28:z.sdir,r=z.r,H=r*1.75;
-  const k={kind,x:z.x,y:z.y,a:z.a,r,H,col:z.col,head:z.head,type:z.type,t:0,dur:DUR[kind],d,fs:Math.cos(d-z.a)>0?-1:1,kv:kind==='crumple'?75:kind==='headpop'?30:0,jx:0,jy:0,jp:0,seed:Math.random()*6.28,done:false};
+  const k={kind,x:z.x,y:z.y,a:z.a,r,H,col:z.col,head:z.head,type:z.type,v:z.v,t:0,dur:DUR[kind],d,fs:Math.cos(d-z.a)>0?-1:1,kv:kind==='crumple'?75:kind==='headpop'?30:0,jx:0,jy:0,jp:0,seed:Math.random()*6.28,done:false};
   if(kind==='slice'){k.ux=z.x;k.uy=z.y;k.uh=H*.5;k.uvh=0;k.up=0;k.landed=false;
     for(let i=0;i<10;i++)part(z.x,z.y,Math.cos(d)*rand(40,160)+rand(-50,50),Math.sin(d)*rand(40,160)+rand(-50,50),rand(.4,.8),pick(z.type==='spitter'?GOOP:BLOODP),rand(2.5,4),'dot',H*.5,rand(60,200))}
   if(kind==='headpop'){const a=d+rand(-.5,.5),s=rand(70,150);
@@ -2181,10 +2183,73 @@ function pAddQ(p,x,h,y,sx,sy,q,color){if(p.n>=p.max)return;_o.position.set(x,h,y
 function pAddM(p,obj,color){if(p.n>=p.max)return;obj.updateMatrix();p.m.setMatrixAt(p.n,obj.matrix);if(p.colors&&color)p.m.setColorAt(p.n,color);p.n++}
 function pEnd(p){p.m.count=p.n;if(p.ol)p.ol.count=p.n;p.m.instanceMatrix.needsUpdate=true;if(p.colors&&p.m.instanceColor)p.m.instanceColor.needsUpdate=true}
 
+/* ---------- big zombies and bosses: figures built from many parts ----------
+   Sizes are in body radii: x forward, y up, z to its right. o: t seconds, ph walk phase, v look 0..1, pose, head, seg. */
+const _fm=new THREE.Matrix4(),_pm=new THREE.Matrix4(),_fp=new THREE.Vector3(),_fq=new THREE.Quaternion(),_fs=new THREE.Vector3(),_fe=new THREE.Euler(),_fx=new THREE.Vector3(1,0,0),_fc=new THREE.Color();
+let FLASHC=null,MIXC=null,MIXK=0,DIMK=1;
+function figBegin(x,h,y,a,pitch,sx,sy,flash,mix,mk,dim){_fp.set(x,h+groundH(x,y),y);_fq.setFromEuler(_fe.set(0,-a,pitch||0));_fs.set(sx,sy,sx);_fm.compose(_fp,_fq,_fs);FLASHC=flash||null;MIXC=mix||null;MIXK=mk||0;DIMK=dim==null?1:dim}
+function figPut(p,c){if(p.n>=p.max)return;_pm.multiplyMatrices(_fm,_pm);p.m.setMatrixAt(p.n,_pm);
+  if(FLASHC)p.m.setColorAt(p.n,FLASHC);else if(MIXC||DIMK<1){_fc.copy(col(c));if(MIXC)_fc.lerp(MIXC,MIXK);p.m.setColorAt(p.n,_fc.multiplyScalar(DIMK))}else p.m.setColorAt(p.n,col(c));p.n++}
+function fPart(p,x,y,z,sx,sy,sz,c,rz,rx,ry){if(rz||rx||ry)_fq.setFromEuler(_fe.set(rx||0,ry||0,rz||0));else _fq.set(0,0,0,1);_pm.compose(_fp.set(x,y,z),_fq,_fs.set(sx,sy,sz));figPut(p,c)}
+function fLimb(x,y,z,X,Y,Z,w,c){_fp.set(X-x,Y-y,Z-z);const l=_fp.length()||1e-3;_fq.setFromUnitVectors(_fx,_fp.divideScalar(l));_pm.compose(_fp.set(x,y,z),_fq,_fs.set(l,w,w));figPut(P.zArm,c)}
+const BONE='#efe3c4',STEEL='#c9d0da';
+const FIG={
+  brute(o){const s=Math.sin(o.ph),skin='#8a5fc4',dark='#5d3f92',pale='#b795e0',cloth='#332c42';
+    for(const d of[-1,1]){const st=s*d*.34;fLimb(-.05,.85,d*.36,st*.6,.16,d*.46,.46,cloth);fPart(P.zBox,st*.6+.12,.1,d*.46,.62,.2,.46,dark)}
+    fPart(P.zBody,-.05,.62,0,1.05,.55,1.3,cloth);fPart(P.zBlob,.02,1.5,0,.72,.68,.98,skin);fPart(P.zBlob,.36,1.34,0,.44,.44,.62,pale);
+    for(const d of[-1,1]){const k=s*d*.3;fPart(P.zBlob,0,1.86,d*.86,.46,.44,.42,skin);fLimb(.02,1.8,d*.98,.3-k*.5,1.12,d*1.26,.4,skin);fLimb(.3-k*.5,1.16,d*1.26,.72-k,.56,d*1.1,.48,skin);
+      fLimb(.52-k*.8,.84,d*1.17,.62-k*.9,.7,d*1.13,.58,'#7d8594');fPart(P.zBlob,.8-k,.46,d*1.08,.38,.36,.38,pale)}
+    for(const q of[[-.5,2.02,0,.55],[-.66,1.6,.34,.44],[-.66,1.6,-.34,.44],[-.3,2.16,.44,.4],[-.3,2.16,-.44,.4]])fPart(P.zCone,q[0],q[1],q[2],.26,q[3]*1.35,.26,BONE,.85,q[2]*.7);
+    if(o.head!==false){fPart(P.zHead,.58,2.02,0,.4,.4,.42,pale);fPart(P.zBox,.84,1.8,0,.36,.2,.5,skin);for(const d of[-1,1])fPart(P.zCone,.97,1.86,d*.17,.12,.26,.12,BONE);
+      fPart(P.zBox,.86,2.2,0,.22,.11,.6,dark);for(const d of[-1,1])fPart(P.zEye,.94,2.07,d*.16,.085,.085,.085,'#ffe14a');
+      if(o.v<.34){fPart(P.zBox,.52,2.38,0,.78,.08,.78,'#ff7a1f',-.12);fPart(P.zCone,.52,2.4,0,.56,.86,.56,'#ff7a1f',-.12);fPart(P.zBody,.55,2.64,0,.4,.17,.4,'#fff4e2',-.12)}
+      else if(o.v<.6)for(const d of[-1,1])fPart(P.zCone,.5,2.26,d*.3,.24,.56,.24,BONE,-.15,d*.6)}
+    return o.v<.34?2.95:2.5},
+  butcher(o){const s=Math.sin(o.ph),skin='#dd8a78',shirt='#9a3430',ap='#efe6d4',bl='#a3161c',w=o.wind||0,g=o.dash||0;
+    for(const d of[-1,1]){const st=s*d*.3;fLimb(-.05,.8,d*.36,st,.16,d*.42,.46,'#3a3440');fPart(P.zBox,st+.12,.1,d*.42,.64,.2,.44,'#1d1a20')}
+    fPart(P.zBlob,0,1.2,0,.86,.84,.98,shirt);fPart(P.zBlob,.17,1.14,0,.82,.76,.8,ap);fPart(P.zBlob,-.02,1.86,0,.6,.46,.84,skin);
+    for(const q of[[.93,1.36,.2,.1,.15],[.95,1.2,.27,.14,.05],[.95,1.28,.1,.05,.07],[.97,1.02,-.2,.07,.13],[.95,.88,-.26,.12,.045],[.93,.8,.14,.05,.06],[.92,1.5,-.16,.045,.045]])fPart(P.zEye,q[0],q[1],q[2],.06,q[3],q[4],bl);
+    for(const d of[-1,1])fLimb(.62,1.66,d*.34,-.3,2.1,d*.4,.13,'#5a3a24');
+    // right arm and the cleaver: hanging, raised before a charge, straight ahead during it
+    const mix=(a,b,c)=>a+(b-a)*w+(c-a)*g;const hx=mix(.82-s*.16,.1,1.25),hy=mix(1.12,2.75,1.55),hz=mix(1.18,1.22,.86),ex=mix(.3,-.25,.55),ey=mix(1.35,2.15,1.6),ez=1.32,tilt=mix(.35,1.9,.1);
+    fPart(P.zBlob,0,1.92,.88,.38,.36,.34,skin);fLimb(0,1.9,.9,ex,ey,ez,.36,skin);fLimb(ex,ey,ez,hx,hy,hz,.34,skin);fPart(P.zBlob,hx,hy,hz,.25,.25,.25,skin);
+    const ct=Math.cos(tilt),st=Math.sin(tilt),at=(u,v)=>[hx+u*ct-v*st,hy+u*st+v*ct];
+    let q=at(.18,0);fPart(P.zBox,q[0],q[1],hz,.56,.14,.14,'#4a2c18',tilt);q=at(.92,-.1);fPart(P.zBox,q[0],q[1],hz,1.05,.66,.09,STEEL,tilt);q=at(.92,-.4);fPart(P.zBox,q[0],q[1],hz,1.05,.14,.1,bl,tilt);q=at(1.28,.1);fPart(P.zBox,q[0],q[1],hz,.13,.13,.11,'#2a2c33',tilt);
+    // left arm and the meat hook
+    fPart(P.zBlob,0,1.92,-.88,.38,.36,.34,skin);fLimb(0,1.9,-.9,.28,1.3,-1.28,.36,skin);fLimb(.28,1.34,-1.28,.82+s*.16,1.1,-1.1,.32,skin);
+    {const X=.9+s*.16;fPart(P.zBlob,X,1.08,-1.1,.24,.24,.24,skin);fLimb(X,1.08,-1.1,X+.42,1.02,-1.08,.1,STEEL);fLimb(X+.42,1.02,-1.08,X+.5,.68,-1.08,.1,STEEL);fLimb(X+.5,.68,-1.08,X+.22,.58,-1.08,.1,STEEL)}
+    if(o.head!==false){fPart(P.zHead,.3,2.5,0,.5,.47,.52,'#f0a595');fPart(P.zBody,.68,2.42,0,.42,.3,.48,'#d9786a',-1.57);for(const d of[-1,1]){fPart(P.zEye,.99,2.44,d*.1,.05,.08,.05,'#3a1010');fPart(P.zCone,.1,2.8,d*.36,.34,.42,.2,'#e08a7c',-.25,d*.65);fPart(P.zEye,.7,2.68,d*.2,.1,.1,.1,'#ff2a1a');fPart(P.zCone,.72,2.18,d*.24,.13,.34,.13,BONE,-.3,d*.2)}
+      fPart(P.zBox,.68,2.83,0,.14,.1,.66,'#8a3a34',-.2);fLimb(.64,2.93,.3,.79,2.6,.36,.06,bl)}
+    return 3.1},
+  brood(o){const s=Math.sin(o.ph),sh='#5d6b2a',dk='#2f3519',pale='#c6d279',pu=1+Math.sin(o.t*3)*.03+(o.swell||0)*.16;
+    for(const d of[-1,1])for(let i=0;i<3;i++){const k=Math.sin(o.ph+i*2.1+(d>0?Math.PI:0)),f=.62-i*.72,l=Math.max(0,k)*.3,fx=f+k*.2;fLimb(.18-i*.26,.95,d*.36,f*.78,1.62+l*.6,d*1.02,.2,sh);fLimb(f*.78,1.62+l*.6,d*1.02,fx*1.25,.06+l,d*1.42,.13,dk)}
+    fPart(P.zBlob,-.92,1.18,0,1*pu,.88*pu,.92*pu,sh);
+    for(const q of[[-.5,1.95,0,.25],[-.95,2.02,.3,.27],[-1.02,2,-.34,.24],[-1.5,1.72,.02,.28],[-1.3,1.55,.66,.24],[-1.3,1.55,-.66,.25],[-.7,1.56,.76,.22],[-.7,1.56,-.76,.22],[-1.78,1.2,.28,.2],[-1.78,1.2,-.3,.2]]){const e=q[3]*(1+Math.sin(o.t*4+q[0]*9+q[2]*5)*.08+(o.swell||0)*.3);fPart(P.zGlow,-.92+(q[0]+.92)*pu,1.18+(q[1]-1.18)*pu,q[2]*pu,e,e,e,(o.swell||0)>.5?'#ffb13a':'#e9f57a')}
+    fPart(P.zBlob,.15,1.02,0,.5,.44,.52,dk);fPart(P.zBody,.24,.98,0,.66,1,.84,'#7f8f3a',-.16);fPart(P.zBlob,.44,1.78,0,.38,.34,.56,'#7f8f3a');
+    for(const d of[-1,1]){const k=s*d*.14;fLimb(.45,1.84,d*.5,.9,1.52,d*.84,.19,pale);fLimb(.9,1.52,d*.84,1.36,1.5+k,d*.5,.16,pale);for(const j of[-1,0,1])fPart(P.zCone,1.34,1.5+k,d*.5+j*.1,.1,.4,.1,BONE,-1.75,j*.2)}
+    if(o.head!==false){fPart(P.zHead,.62,2.36,0,.42,.44,.42,pale);for(let i=-2;i<=2;i++)fPart(P.zCone,.48,2.62-Math.abs(i)*.07,i*.17,.17,.72-Math.abs(i)*.12,.17,dk,.3,i*.34);
+      for(const d of[-1,1]){fPart(P.zEye,.97,2.42,d*.15,.1,.12,.1,'#ff2a1a');fPart(P.zEye,.9,2.6,d*.22,.065,.065,.065,'#ff2a1a');fPart(P.zEye,.99,2.26,d*.08,.05,.05,.05,'#ff2a1a');fPart(P.zCone,.88,2.14,d*.18,.13,.4,.13,BONE,-2.3,d*-.25)}}
+    return 3.25},
+  giant(o){const s=Math.sin(o.ph),skin='#3f8a6c',dk='#2a604c',suit='#e0b52f',goo='#a8ff3a',pu=Math.sin(o.t*3.2);
+    for(const d of[-1,1]){const st=s*d*.28;fLimb(-.05,.85,d*.4,st,.18,d*.46,.52,suit);fPart(P.zBox,st+.12,.11,d*.46,.7,.22,.52,'#23262c')}
+    fPart(P.zBody,-.05,.56,0,1.2,.72,1.5,suit);fPart(P.zBody,-.05,.92,0,1.16,.14,1.46,'#23262c');fPart(P.zBlob,.04,1.62,0,.78,.72,1.06,skin);fPart(P.zBlob,.5,1.42,0,.34,.4,.56,'#63b48c');
+    // leaking drums on its back, piped to the mask
+    for(const d of[-1,1]){fPart(P.zBody,-.92,1.16,d*.42,.66,1.02,.66,'#39434f',.14);fPart(P.zBody,-.97,1.56,d*.42,.68,.2,.68,suit,.14);fPart(P.zGlow,-1.08,2.2,d*.42,.3,.15+.04*pu*d,.3,goo);fLimb(-.95,2.14,d*.42,-.1,2.42,d*.56,.1,'#23262c');fLimb(-.1,2.42,d*.56,.62,2.18,d*.34,.1,'#23262c')}
+    // one monstrous arm, one normal
+    {const k=s*.22;fPart(P.zBlob,.02,1.96,1.02,.58,.54,.52,skin);fLimb(.05,1.9,1.14,.42-k*.5,1.16,1.46,.54,skin);fLimb(.42-k*.5,1.2,1.46,.92-k,.62,1.24,.66,dk);fPart(P.zBlob,1-k,.52,1.2,.52,.48,.5,skin);
+      for(const q of[[-.05,2.42,1.02,.2],[.34,2.14,1.34,.15],[.46-k*.5,1.34,1.74,.17],[-.3,2.06,1.4,.14]]){const e=q[3]*(1+.12*pu);fPart(P.zGlow,q[0],q[1],q[2],e,e,e,goo)}}
+    fPart(P.zBlob,0,1.94,-.94,.42,.38,.38,suit);fLimb(0,1.9,-1,.34+s*.1,1.24,-1.3,.36,suit);fLimb(.34+s*.1,1.26,-1.3,.84+s*.2,.94,-1.08,.3,skin);fPart(P.zBlob,.9+s*.2,.9,-1.06,.26,.25,.26,skin);
+    fPart(P.zGlow,.66,1.78,-.4,.13,.13,.13,goo);fPart(P.zGlow,.7,1.3,.34,.11,.11,.11,goo);
+    if(o.head!==false){fPart(P.zHead,.5,2.42,0,.46,.46,.48,skin);fPart(P.zBox,.84,2.26,0,.34,.34,.5,'#23262c');fPart(P.zBody,.96,2.2,0,.34,.24,.34,'#59636f',-1.57);for(const d of[-1,1]){fPart(P.zBody,.84,2.16,d*.26,.25,.3,.25,'#59636f',0,d*1.57);fPart(P.zGlow,.84,2.54,d*.2,.13,.15,.15,goo)}fPart(P.zBlob,.3,2.82,.12,.2,.14,.2,dk)}
+    return 3.1}
+};
+const figOf=k=>FIG[k.type==='boss'?k.boss:k.type];
+
 /* ---------- death poses ---------- */
 const CHAR=new THREE.Color('#241a15'),EMBER=new THREE.Color('#ff7a2a'),SKEL=new THREE.Color('#eafcff'),SHK=new THREE.Color('#3fb8ff'),VOID=new THREE.Color('#9a6aff');
 const _dc=new THREE.Color(),_dh=new THREE.Color();
 function drawFig(x,h,y,a,r,H,p,bc,hc,o){
+  if(o.fig){const w=(o.w||1);figBegin(x,h,y,a,p,r*w,r*H/o.H0,null,bc,o.mk,o.dim);o.fig({t:0,ph:1.2,v:o.v,head:o.head});return}
   const ca=Math.cos(a),sa=Math.sin(a),cp=Math.cos(p),sp=Math.sin(p),w=o.w||1;
   const loc=(lx,ly,lz)=>{const X=lx*cp-ly*sp,Y=lx*sp+ly*cp;return[x+ca*X-sa*lz,h+Y,y+sa*X+ca*lz]};
   pAdd(P.zBody,x,h,y,-a,r*1.15*w,H,r*1.75*w,bc,p);
@@ -2196,6 +2261,7 @@ const ss=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
 function drawDeath(k){
   const t=k.t,r=k.r,fade=Math.max(0,Math.min(1,(k.dur-t)/.35));
   _dc.set(k.col);_dh.set(k.head);let H=k.H,p=0,h=0,x=k.x+k.jx,y=k.y+k.jy,a=k.a;const o={};
+  if(k.type==='brute'){o.fig=FIG.brute;o.H0=k.H;o.v=k.v==null?.9:k.v;o.mk=k.kind==='crumple'||k.kind==='headpop'?0:k.kind==='burn'?Math.min(.9,t*1.6):.85;o.dim=.7+.3*fade}
   switch(k.kind){
     case'crumple':case'headpop':{
       let u=t;if(k.kind==='headpop'){o.head=false;u=t-.55;if(u<0){o.armF=sd=>-.12+Math.sin(t*34+sd*2)*.6;p=Math.sin(t*26)*.06;break}}
@@ -2274,10 +2340,13 @@ function init3D(){
   P.blood=pool(flat,basic('#ffffff',{map:TEX.splat,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),260,{colors:true,order:2});
   P.puddle=pool(disc,basic('#7cc23c',{transparent:true,opacity:.38,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),40,{order:3});
   P.fire=pool(flat,basic('#ffffff',{map:TEX.glow,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),140,{colors:true,order:4});
-  P.zBody=pool(cyl,white(),420,{colors:true,shadow:true,ink:1});
-  P.zBlob=pool(sph,white(),200,{colors:true,shadow:true,ink:1});
+  P.zBody=pool(cyl,white(),1000,{colors:true,shadow:true,ink:1});
+  P.zBlob=pool(sph,white(),640,{colors:true,shadow:true,ink:1});
   P.zHead=pool(sph,white(),420,{colors:true,shadow:true,ink:.9});
-  P.zArm=pool(arm,white(),840,{colors:true,shadow:true,ink:.8});
+  P.zArm=pool(arm,white(),1400,{colors:true,shadow:true,ink:.8});
+  P.zBox=pool(box,white(),420,{colors:true,shadow:true,ink:.8});
+  const cone=new THREE.ConeGeometry(.5,1,8);cone.translate(0,.5,0);P.zCone=pool(cone,white(),520,{colors:true,shadow:true,ink:.8});
+  P.zGlow=pool(sph,basic('#ffffff'),60,{colors:true,ink:.8});
   P.zEye=pool(new THREE.SphereGeometry(1,6,4),basic('#ffffff'),840,{colors:true});
   // health bars: camera-facing quads; the fill is anchored at its left edge so it can shrink
   const barBg=new THREE.PlaneGeometry(1,1);const barFill=new THREE.PlaneGeometry(1,1);barFill.translate(.5,0,0);
@@ -2931,38 +3000,40 @@ function render3D(now,dt){
   const gr=G.E&&G.E.grinder;const ns=inRun&&!G.dead?(gr?6:Math.min(4,G.L.saws)):0;const R=gr?98:G.L.saws>=5?80:68,sr=gr?21:G.L.saws>=5?16:12;
   sawMeshes.forEach((m,i)=>{m.visible=i<ns;if(!m.visible)return;const a=G.sawA+i/ns*Math.PI*2;{const sx=c.x+Math.cos(a)*R,sy=c.y+Math.sin(a)*R;m.position.set(sx,10+groundH(sx,sy),sy)}m.scale.set(sr,1,sr);m.rotation.y=now/40});
   // zombies
-  pBegin(P.zBody);pBegin(P.zBlob);pBegin(P.zHead);pBegin(P.zArm);pBegin(P.zEye);pBegin(P.hpBg);pBegin(P.hpFill);
+  pBegin(P.zBody);pBegin(P.zBlob);pBegin(P.zHead);pBegin(P.zArm);pBegin(P.zEye);pBegin(P.zBox);pBegin(P.zCone);pBegin(P.zGlow);pBegin(P.hpBg);pBegin(P.hpFill);
   _right.set(1,0,0).applyQuaternion(camera.quaternion);const HPG=col('#5fd36a'),HPY=col('#ffc23a'),HPR=col('#ff4a3a');
-  const WHITE=col('#ffffff'),EYE=col('#d9ff8a'),EYEB=col('#ff3a2a');
+  const WHITE=col('#ffffff'),EYE=col('#d9ff8a'),PANTS=col('#2f3442');
   let boss=null;
   for(const z of G.z){if(z.dead)continue;if(z.type==='boss')boss=z;
     const r=z.r,a=z.a,ca=Math.cos(a),sa=Math.sin(a),yaw=-a;const fl=z.flash>0;const bob=Math.abs(Math.sin(z.wob))*1.6+(z.zh||0);const sw=Math.sin(z.wob)*.3;
     const bc=fl?WHITE:col(z.col),hc=fl?WHITE:col(z.head);
-    let headY,hx=z.x+ca*r*.2,hy=z.y+sa*r*.2,hr=r*.45,bodyH;
-    if(z.type==='bloater'){const p=1+Math.sin(now/150+z.wob)*.06;pAdd(P.zBlob,z.x,r*.95+bob,z.y,yaw,r*p,r*.95*p,r*p,bc);headY=r*1.9+bob;hr=r*.36;bodyH=r*1.6;
+    let headY,hx=z.x+ca*r*.2,hy=z.y+sa*r*.2,hr=r*.45,bodyH;const F=figOf(z);
+    if(F){const wi=z.st==='wind'?1:0,da=z.st==='dash'?1:0,e=Math.min(1,dt*12);z.pw=lerp(z.pw||0,wi,e);z.pd=lerp(z.pd||0,da,e);
+      figBegin(z.x,bob,z.y,a,z.pw*.14-z.pd*.3,r,r,fl?WHITE:null);
+      headY=F({t:now/1000,ph:z.wob*1.6,v:z.v==null?.9:z.v,wind:z.pw,dash:z.pd,swell:z.boss==='brood'?clamp(1-z.tm/.7,0,1):0})*r+bob;hr=0}
+    else if(z.type==='bloater'){const p=1+Math.sin(now/150+z.wob)*.06;pAdd(P.zBlob,z.x,r*.95+bob,z.y,yaw,r*p,r*.95*p,r*p,bc);headY=r*1.9+bob;hr=r*.36;bodyH=r*1.6;
       if(!fl)for(let k=0;k<3;k++){const aa=k*2.1+z.wob*.1;pAdd(P.zBlob,z.x+Math.cos(aa)*r*.75,r*1.05+bob,z.y+Math.sin(aa)*r*.75,0,r*.28,r*.28,r*.28,col('#c8d85e'))}}
-    else{bodyH=r*(z.type==='brute'||z.type==='boss'?1.85:1.75);
+    else{bodyH=r*1.75;if(!fl&&z.type!=='spitter')pAdd(P.zBody,z.x,bob*.5,z.y,yaw,r*1.27,bodyH*.42,r*1.9,PANTS);
       pAdd(P.zBody,z.x,bob,z.y,yaw,r*1.15,bodyH,r*1.75,bc);headY=bodyH+r*.33+bob;
       if(z.type==='spitter'&&!fl)pAdd(P.zBlob,z.x-ca*r*.45,bodyH*.7+bob,z.y-sa*r*.45,yaw,r*.55,r*.55,r*.55,col('#a6d44a'));
-      if(z.type==='boss'&&z.boss==='giant'&&!fl){pAdd(P.zBlob,z.x-ca*r*.3,bodyH+bob,z.y-sa*r*.3,yaw,r*.45,r*.45,r*.45,col('#8fd04a'));pAdd(P.zBlob,z.x+sa*r*.6,bodyH*.8,z.y-ca*r*.6,yaw,r*.3,r*.3,r*.3,col('#8fd04a'))}
       for(const sd of [-1,1]){const lx=r*.05,lz=sd*r*.78;const wx=z.x+ca*lx-sa*lz,wy=z.y+sa*lx+ca*lz;
-        const len=z.type==='boss'&&z.boss==='butcher'&&sd>0?r*1.5:r*1.15;
-        pAdd(P.zArm,wx,bodyH*.84+bob,wy,yaw+sd*sw*.35,len,r*.3,r*.3,fl?WHITE:(z.type==='boss'&&z.boss==='butcher'&&sd>0?col('#c4c9d2'):hc),-.12-(z.type==='runner'?.25:0))}}
-    pAdd(P.zHead,hx,headY,hy,yaw,hr,hr,hr,hc);
+        pAdd(P.zArm,wx,bodyH*.84+bob,wy,yaw+sd*sw*.35,r*1.15,r*.3,r*.3,hc,-.12-(z.type==='runner'?.25:0))}}
+    if(!F)pAdd(P.zHead,hx,headY,hy,yaw,hr,hr,hr,hc);
     if(inRun&&z.hp<z.maxHp&&z.hp>0){const f=clamp(z.hp/z.maxHp,0,1);const bw=z.type==='boss'?96:clamp(r*2.3,24,56),bh=z.type==='boss'?7:4.5;const by=headY+hr+(z.type==='boss'?16:9);
       const zg=groundH(z.x,z.y)-(z.zh||0)*0;pAddQ(P.hpBg,z.x,by+zg,z.y,bw+3,bh+3,camera.quaternion);
       pAddQ(P.hpFill,z.x-_right.x*bw/2,by-_right.y*bw/2+zg,z.y-_right.z*bw/2,bw*f,bh,camera.quaternion,f>.6?HPG:f>.3?HPY:HPR)}
-    const ec=z.type==='boss'?EYEB:EYE;for(const sd of [-1,1]){const ex=hx+ca*hr*.82-sa*sd*hr*.38,ey=hy+sa*hr*.82+ca*sd*hr*.38;pAdd(P.zEye,ex,headY+hr*.15,ey,0,hr*.17,hr*.17,hr*.17,ec)}
+    if(!F)for(const sd of [-1,1]){const ex=hx+ca*hr*.82-sa*sd*hr*.38,ey=hy+sa*hr*.82+ca*sd*hr*.38;pAdd(P.zEye,ex,headY+hr*.15,ey,0,hr*.17,hr*.17,hr*.17,EYE)}
   }
   // flying corpses: same body parts, tumbling through the air
   for(const k of (G.corpses||[])){const r=k.r*(k.type==='boss'?1:1),H=r*1.75,ca=Math.cos(k.a),sa=Math.sin(k.a),s=k.spin;
     const lift=Math.abs(Math.sin(s))*r*.7;const fade=k.t<.3?k.t/.3:1;
+    const F=figOf(k);if(F){figBegin(k.x,k.h+lift,k.y,k.a,s,r,r,null,null,0,.75+.25*fade);F({t:0,ph:1.2,v:k.v==null?.9:k.v});continue}
     const bc=col(k.col).clone().multiplyScalar(.75+.25*fade),hc=col(k.head).clone().multiplyScalar(.75+.25*fade);
     pAdd(P.zBody,k.x,k.h+lift,k.y,-k.a,r*1.15,H,r*1.75,bc,s);
     const X=-(H+r*.35)*Math.sin(s),Y=(H+r*.35)*Math.cos(s);pAdd(P.zHead,k.x+ca*X,k.h+lift+Y,k.y+sa*X,-k.a,r*.45,r*.45,r*.45,hc)}
   for(const k of (G.deaths||[]))drawDeath(k);
   for(const g of (G.gibs||[]))drawGib(g);
-  pEnd(P.zBody);pEnd(P.zBlob);pEnd(P.zHead);pEnd(P.zArm);pEnd(P.zEye);pEnd(P.hpBg);pEnd(P.hpFill);
+  pEnd(P.zBody);pEnd(P.zBlob);pEnd(P.zHead);pEnd(P.zArm);pEnd(P.zEye);pEnd(P.zBox);pEnd(P.zCone);pEnd(P.zGlow);pEnd(P.hpBg);pEnd(P.hpFill);
   bossRing.visible=!!(boss&&inRun);if(boss){const s=boss.r*1.5+Math.sin(now/200)*3;bossRing.position.set(boss.x,1.2+groundH(boss.x,boss.y),boss.y);bossRing.scale.set(s,1,s)}
   let tele=null;for(const z of G.z)if(z.boss==='butcher'&&z.st==='wind')tele=z;
   teleMesh.visible=!!tele;if(tele){const L=380;teleMesh.position.set(tele.x+Math.cos(tele.da)*L/2,1.4,tele.y+Math.sin(tele.da)*L/2);teleMesh.rotation.y=-tele.da;teleMesh.scale.set(L,1,tele.r*1.3)}
